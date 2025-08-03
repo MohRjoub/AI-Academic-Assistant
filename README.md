@@ -1,27 +1,27 @@
+# AI Academic Assistant
 
-## Contributors
-- Mohammad Rjoub
+## Introduction  
+AI Academic Assistant is a smart learning platform that helps students manage their academic progress. It generates personalized study plans based on course outlines and student input, and processes uploaded materials (e.g., lecture slides) to summarize content and simplify complex topics. The system adapts plans based on performance and suggests productivity tools. This MVP focuses on core features.
 
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+## Getting Started
+
+### Installation Process  
+1. Clone the repository:  
+   `git clone https://AI2025@dev.azure.com/AI2025/Project%20F/_git/Project%20F`  
+2. Navigate to the project directory:  
+   `cd Project%20F`  
+3. Create the Conda environment:  
+   `conda env create -f environment.yml`  
+4. Activate the environment:  
+   `conda activate ai-academic-assistant`  
+
 
 # Build and Test
 TODO: Describe and show how to build your code and run the tests. 
 
 # Contribute
 TODO: Explain how other users and developers can contribute to make your code better. 
-
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
 
 # Team members:
 - Hossam Shehadeh

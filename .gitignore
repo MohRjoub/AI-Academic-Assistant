@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+
+# Environment variables file
+.env
+
+# Data folder (if you want to exclude large or generated data)
+data/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# macOS system files
+.DS_Store
+
+
+# VS Code settings folder
+.vscode/
+
+# Logs
+*.log
+
+# Python virtual environment folder (if used)
+venv/
+env/
+

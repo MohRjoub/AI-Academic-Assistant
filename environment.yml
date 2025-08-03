@@ -1,0 +1,19 @@
+name: ai-academic-assistant
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy=1.24.3
+  - pandas=2.0.1
+  - pip
+  - pip:
+      - gradio==3.40.0
+      - openai==0.27.0
+      - azure-ai-formrecognizer==3.3.3
+      - python-docx==0.8.11
+      - nltk==3.8.1
+      - scikit-learn==1.2.2
+      - rich==13.3.3
+
+
