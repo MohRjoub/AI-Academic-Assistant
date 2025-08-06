@@ -26,3 +26,6 @@ TODO: Explain how other users and developers can contribute to make your code be
 # Team members:
 - Hossam Shehadeh
 - Mohammad Rjoub
+- Mays Ajaleen
+- Karmel Bader
+- Layan Buirat 
