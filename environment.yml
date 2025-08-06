@@ -15,5 +15,4 @@ dependencies:
       - nltk==3.8.1
       - scikit-learn==1.2.2
       - rich==13.3.3
-
-
+      - pre-commit==3.7.0
