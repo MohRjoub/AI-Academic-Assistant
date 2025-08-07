@@ -1,17 +1,23 @@
 import gradio as gr
 import base64
 import os
-from constants import UPLOAD_ICON, CALENDAR_ICON, BRAIN_ICON
+from constants import ALLOWED_EXPLAINATION_LINES,EXPLANATION_TOPICS
 
+# Paths to icons
+icon_path = "interface/assets/homePage.png"  
+Upload_path = "interface/assets/Upload.png"
+Calender_path = "interface/assets/Calender.png"
+Brain_path = "interface/assets/Brain.png"
 
-icon_path = "interface/icon.png"  # added the path of the icon
-
-if os.path.exists(icon_path):
-    with open(icon_path, "rb") as f:
-        icon = base64.b64encode(f.read()).decode("utf-8")
-else:
-    icon = ""  # fallback if icon is missing
-
+def encode_image_to_base64(path):
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode("utf-8")
+    return ""   
+icon = encode_image_to_base64(icon_path)  # Homepage icon — no emoji fallback
+UPLOAD = encode_image_to_base64(Upload_path)
+CALENDAR= encode_image_to_base64(Calender_path)
+BRAIN= encode_image_to_base64(Brain_path)
 
 
 # CSS loading
@@ -50,20 +56,29 @@ with gr.Blocks(css=css) as demo:
                     <p>Get started in just 3 easy steps</p>
                     <div class="steps-grid">
                         <div class="step-card">
-                            <div class="step-number">01</div>
-                            <div class="step-icon">{UPLOAD_ICON}</div>
-                            <div class="step-title">Upload Your Course</div>
-                            <div class="step-desc">Simply upload your course outline or syllabus. Our AI will analyze and understand your curriculum.</div>
+                        <div class="step-number">01</div>
+                        <div class="step-icon" style="text-align: center;">
+                            <img src="data:image/png;base64,{UPLOAD}" alt="Upload Icon" style="width: 48px; height: 48px; display: block; margin: 0 auto;" />
                         </div>
+                        <div class="step-title">Upload Your Course</div>
+                        <div class="step-desc">
+                            Simply upload your course outline or syllabus. Our AI will analyze and understand your curriculum.
+                        </div>
+                        </div>
+
                         <div class="step-card">
                             <div class="step-number">02</div>
-                            <div class="step-icon">{CALENDAR_ICON}</div>
+                            <div class="step-icon" style="text-align: center;">
+                                 <img src="data:image/png;base64,{CALENDAR}" alt="Calender Icon" style="width: 48px; height: 48px; display: block; margin: 0 auto;" />
+                            </div>
                             <div class="step-title">Get Your Study Plan</div>
                             <div class="step-desc">Receive a personalized study schedule with topics broken down into manageable learning sessions.</div>
                         </div>
                         <div class="step-card">
                             <div class="step-number">03</div>
-                            <div class="step-icon">{BRAIN_ICON}</div>
+                            <div class="step-icon" style="text-align: center;">
+                                 <img src="data:image/png;base64,{BRAIN}" alt="Brain Icon" style="width: 48px; height: 48px; display: block; margin: 0 auto;" />
+                            </div>
                             <div class="step-title">Learn</div>
                             <div class="step-desc">Study with AI-powered explanations and understand every small detail as you master each topic.</div>
                         </div>
@@ -71,7 +86,7 @@ with gr.Blocks(css=css) as demo:
                 </section>
                 """)
 
-        with gr.TabItem(" Upload"):
+        with gr.TabItem("Upload"):
             with gr.Column(elem_id="upload-section", visible=True) as upload_section:
                 gr.HTML("""
                 <section style="padding: 80px 10%; text-align:center; background-color: #ffffff;">
@@ -87,18 +102,49 @@ with gr.Blocks(css=css) as demo:
                 uploaded_file_info = gr.Textbox(label="Uploaded file name", visible=False)
                 gr.HTML("</section>")
 
-        # Next section (hidden by default)
-        with gr.Column(elem_id="next-section", visible=False) as next_section:
-            gr.HTML("""
-            <section style="padding: 80px 10%; text-align:center; background-color: #f0fdf4;">
-                <h2 style="font-size: 2.25rem; font-weight: bold; color: #15803d;">
-                    🎯 Let’s Build Your Study Plan!
-                </h2>
-                <p style="font-size: 1.1rem; color: #475569;">
-                    We’re processing your file and getting ready to help you learn smarter. 🚀
-                </p>
-            </section>
-            """)
+            # Next section (hidden by default)
+            with gr.Column(elem_id="next-section", visible=False) as next_section:
+                gr.HTML("""
+                <section style="padding: 80px 10%; text-align:center; background-color: #f0fdf4;">
+                    <h2 style="font-size: 2.25rem; font-weight: bold; color: #15803d;">
+                        🎯 Let’s Build Your Study Plan!
+                    </h2>
+                    <p style="font-size: 1.1rem; color: #475569;">
+                        We’re processing your file and getting ready to help you learn smarter. 🚀
+                    </p>
+                </section>
+                """)
+
+        with gr.TabItem("Explain"):
+            with gr.Column(elem_id="explanation-section"):
+                gr.HTML("""
+                <section class="explanation-section">
+                    <h2> AI Explanation</h2>
+                    <p>Explore simplified explanations for each topic in your uploaded document.</p>
+                </section>
+                """)
+
+                doc_name_display = gr.Textbox(label="Document", interactive=False, value="example_outline.pdf")
+                topic_dropdown = gr.Dropdown(
+                    choices=EXPLANATION_TOPICS,
+                    label="Select Section",
+                    interactive=True
+                )
+                explanation_output = gr.Textbox(
+                    label="Explanation", 
+                    lines=ALLOWED_EXPLAINATION_LINES, 
+                    interactive=False, 
+                    placeholder="AI explanation will appear here..."
+                )
+                reexplain_btn = gr.Button(" Re-explain Section")
+                gr.HTML("</section>")
+
+                # Simulated backend logic
+                def mock_explanation(topic):
+                    return f"This is a simulated explanation for: {topic}. The AI will provide detailed insights once connected to backend."
+
+                topic_dropdown.change(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
+                reexplain_btn.click(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
 
     # Define actions AFTER both components exist
         def go_to_next():

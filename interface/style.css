@@ -179,3 +179,46 @@ body {
     font-size: 1rem;
     color: #475569;
 }
+/* Explanation Section Styling */
+.explanation-section {
+    padding: 80px 10%;
+    background: linear-gradient(135deg, #f0f9ff 0%, #fef9ff 100%);
+    text-align: center;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.explanation-section h2 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.explanation-section p {
+    font-size: 1.1rem;
+    color: #64748b;
+    margin-bottom: 40px;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.explanation-section .gr-input, 
+.explanation-section .gr-button {
+    margin-top: 16px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.explanation-section .gr-button {
+    background: linear-gradient(to right, #6366f1, #3b82f6);
+    color: white;
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 12px 24px;
+}
+
+
+
