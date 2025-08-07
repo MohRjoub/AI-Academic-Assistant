@@ -2,6 +2,8 @@ import gradio as gr
 import base64
 import os
 from constants import ALLOWED_EXPLAINATION_LINES,EXPLANATION_TOPICS
+from tabs.chat.chat import get_chat_tab
+
 
 # Paths to icons
 icon_path = "interface/assets/homePage.png"  
@@ -101,6 +103,7 @@ with gr.Blocks(css=css) as demo:
                 continue_btn = gr.Button("Continue to Study Plan", size="lg")
                 uploaded_file_info = gr.Textbox(label="Uploaded file name", visible=False)
                 gr.HTML("</section>")
+                
 
             # Next section (hidden by default)
             with gr.Column(elem_id="next-section", visible=False) as next_section:
@@ -145,6 +148,9 @@ with gr.Blocks(css=css) as demo:
 
                 topic_dropdown.change(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
                 reexplain_btn.click(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
+                
+        get_chat_tab()  
+
 
     # Define actions AFTER both components exist
         def go_to_next():
@@ -160,6 +166,7 @@ with gr.Blocks(css=css) as demo:
             return gr.update(value=f"Uploaded: {file.name}", visible=True)
 
         file_input.change(fn=handle_upload, inputs=file_input, outputs=uploaded_file_info)
+        
 
 
 demo.launch()
