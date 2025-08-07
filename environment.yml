@@ -3,16 +3,17 @@ channels:
   - defaults
   - conda-forge
 dependencies:
-  - python=3.10
-  - numpy=1.24.3
-  - pandas=2.0.1
+  - python=3.10 
+  - numpy=1.26.4
+  - pandas=2.2.2
   - pip
   - pip:
-      - gradio==3.40.0
-      - openai==0.27.0
-      - azure-ai-formrecognizer==3.3.3
-      - python-docx==0.8.11
-      - nltk==3.8.1
-      - scikit-learn==1.2.2
-      - rich==13.3.3
+      - gradio==5.39.0
+      - openai==1.30.3
+      - azure-ai-formrecognizer==3.3.3 
+      - python-docx==1.1.0
+      - nltk==3.8.1 
+      - scikit-learn==1.5.0
+      - rich==13.7.1
       - pre-commit==3.7.0
+

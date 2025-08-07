@@ -16,6 +16,16 @@ AI Academic Assistant is a smart learning platform that helps students manage th
 4. Activate the environment:  
    `conda activate ai-academic-assistant`  
 
+---
+
+### ⚠️ Notes for Developers
+
+- If you use a new library in the project, make sure to add it to `environment.yml` under the correct section (`dependencies` or `pip`).
+- After modifying `environment.yml`, run the following command to update the environment:
+
+  `conda env update --file environment.yml --prune`
+
+
 
 # Build and Test
 TODO: Describe and show how to build your code and run the tests. 
