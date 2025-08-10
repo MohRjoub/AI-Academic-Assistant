@@ -1,1 +1,0 @@
-# OpenAI API interaction logic
