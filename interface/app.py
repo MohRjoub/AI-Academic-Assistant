@@ -3,6 +3,7 @@ import base64
 import os
 from constants import ALLOWED_EXPLAINATION_LINES,EXPLANATION_TOPICS
 from tabs.chat.chat import get_chat_tab
+from tabs.plan.plan import get_study_plan_tab
 
 
 # Paths to icons
@@ -150,6 +151,7 @@ with gr.Blocks(css=css) as demo:
                 reexplain_btn.click(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
                 
         get_chat_tab()  
+        get_study_plan_tab()
 
 
     # Define actions AFTER both components exist
