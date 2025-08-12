@@ -3,11 +3,11 @@ import base64
 import os
 from constants import ALLOWED_EXPLAINATION_LINES,EXPLANATION_TOPICS
 from tabs.chat.chat import get_chat_tab
+from tabs.generatTopics.topics import get_topics_tab
 from tabs.plan.plan import get_study_plan_tab
 
-
 # Paths to icons
-icon_path = "interface/assets/homePage.png"  
+icon_path = "interface/assets/homePage.png"
 Upload_path = "interface/assets/Upload.png"
 Calender_path = "interface/assets/Calender.png"
 Brain_path = "interface/assets/Brain.png"
@@ -16,7 +16,7 @@ def encode_image_to_base64(path):
     if os.path.exists(path):
         with open(path, "rb") as f:
             return base64.b64encode(f.read()).decode("utf-8")
-    return ""   
+    return ""
 icon = encode_image_to_base64(icon_path)  # Homepage icon — no emoji fallback
 UPLOAD = encode_image_to_base64(Upload_path)
 CALENDAR= encode_image_to_base64(Calender_path)
@@ -26,13 +26,14 @@ BRAIN= encode_image_to_base64(Brain_path)
 # CSS loading
 style_path = os.path.join(os.path.dirname(__file__), "style.css")
 with open(style_path, "r") as f:
-    css = f.read()    
-#for Uploading to make sure it uploaded successfully or not ---- may use it as verification of file type 
+    css = f.read()
+#for Uploading to make sure it uploaded successfully or not ---- may use it as verification of file type
 def handle_upload(files):
     if not files:
         return " No files uploaded."
     names = [file.name for file in files]
     return " Uploaded files:\n" + "\n".join(names)
+
 
 with gr.Blocks(css=css) as demo:
         # Hero Section
@@ -100,11 +101,11 @@ with gr.Blocks(css=css) as demo:
                         Upload your syllabus (PDF or DOCX) to generate a personalized study plan tailored to your topics and deadlines.
                     </p>
                 """)
-                file_input = gr.File(label="Select Files", file_types=[".pdf", ".docx", ".pptx"], file_count="multiple") # To have the ability of choose multiple files 
+                file_input = gr.File(label="Select Files", file_types=[".pdf", ".docx", ".pptx"], file_count="multiple") # To have the ability of choose multiple files
                 continue_btn = gr.Button("Continue to Study Plan", size="lg")
                 uploaded_file_info = gr.Textbox(label="Uploaded file name", visible=False)
                 gr.HTML("</section>")
-                
+
 
             # Next section (hidden by default)
             with gr.Column(elem_id="next-section", visible=False) as next_section:
@@ -135,9 +136,9 @@ with gr.Blocks(css=css) as demo:
                     interactive=True
                 )
                 explanation_output = gr.Textbox(
-                    label="Explanation", 
-                    lines=ALLOWED_EXPLAINATION_LINES, 
-                    interactive=False, 
+                    label="Explanation",
+                    lines=ALLOWED_EXPLAINATION_LINES,
+                    interactive=False,
                     placeholder="AI explanation will appear here..."
                 )
                 reexplain_btn = gr.Button(" Re-explain Section")
@@ -149,9 +150,10 @@ with gr.Blocks(css=css) as demo:
 
                 topic_dropdown.change(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
                 reexplain_btn.click(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
-                
-        get_chat_tab()  
+
         get_study_plan_tab()
+        get_chat_tab()
+        get_topics_tab()
 
 
     # Define actions AFTER both components exist
@@ -168,7 +170,7 @@ with gr.Blocks(css=css) as demo:
             return gr.update(value=f"Uploaded: {file.name}", visible=True)
 
         file_input.change(fn=handle_upload, inputs=file_input, outputs=uploaded_file_info)
-        
+
 
 
 demo.launch()

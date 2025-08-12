@@ -204,7 +204,7 @@ body {
     margin-right: auto;
 }
 
-.explanation-section .gr-input, 
+.explanation-section .gr-input,
 .explanation-section .gr-button {
     margin-top: 16px;
     max-width: 600px;
@@ -221,4 +221,96 @@ body {
 }
 
 
-
+html, body, .gradio-container, .gradio-text, .gradio-markdown, input, button, textarea, select {
+    font-family: 'Segoe UI', sans-serif;
+}
+body,
+    .gradio-container {
+  background-color: #f3f7fe ;
+  min-height: 100vh;
+}
+.my-header h1 {
+  font-size: 2.2rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+.my-subtext p {
+  font-size: 1rem;
+  color: #4b5563;
+  margin-bottom: 2.5rem;
+}
+.search-bar {
+  padding: 0;
+  margin: 0;
+  background-color: #e6edfd;
+}
+.search-bar .gr-textbox {
+  display: inline-flex;
+  align-items: center;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px;
+  padding: 0;
+  margin: 0;
+  height: auto;
+  overflow: hidden;
+}
+.search-bar input::placeholder {
+  color: #9ca3af;
+}
+.search-bar input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 900px;
+  margin: 2rem auto 0 auto;
+  padding: 0 1rem;
+}
+.card {
+  background-color: white;
+  border-left: 5px solid #6366f1;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  padding: 1.5rem;
+  width: 100%;
+}
+.card h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #1f2937;
+}
+.card p {
+  font-size: 0.95rem;
+  color: #4b5563;
+  margin-bottom: 1rem;
+}
+.card button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+.summary-btn {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+.full-btn {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+.summary-btn:hover {
+  background-color: #bae6fd;
+}
+.full-btn:hover {
+  background-color: #a7f3d0;
+}

@@ -1,0 +1,3 @@
+html, body, .gradio-container, .gradio-text, .gradio-markdown, input, button, textarea, select {
+    font-family: 'Segoe UI', sans-serif;
+}
