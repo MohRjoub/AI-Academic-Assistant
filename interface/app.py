@@ -5,7 +5,7 @@ from constants import ALLOWED_EXPLAINATION_LINES,EXPLANATION_TOPICS
 from tabs.chat.chat import get_chat_tab
 from tabs.generatTopics.topics import get_topics_tab
 from tabs.plan.plan import get_study_plan_tab
-
+from tabs.summarization.summarization import get_summarization_tab
 # Paths to icons
 icon_path = "interface/assets/homePage.png"
 Upload_path = "interface/assets/Upload.png"
@@ -150,12 +150,19 @@ with gr.Blocks(css=css) as demo:
 
                 topic_dropdown.change(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
                 reexplain_btn.click(mock_explanation, inputs=topic_dropdown, outputs=explanation_output)
-
-        get_study_plan_tab()
-        get_chat_tab()
-        get_topics_tab()
-
-
+                
+        with gr.TabItem("Summarization"):
+           with gr.Column():
+            get_summarization_tab()
+        with gr.TabItem("chatbot "):
+           with gr.Column():
+            get_chat_tab()  
+        with gr.TabItem("study plane"):
+           with gr.Column():
+            get_study_plan_tab()  
+        with gr.TabItem("topics"):
+           with gr.Column():     
+            get_topics_tab()
     # Define actions AFTER both components exist
         def go_to_next():
             return gr.update(visible=False), gr.update(visible=True)
@@ -170,7 +177,5 @@ with gr.Blocks(css=css) as demo:
             return gr.update(value=f"Uploaded: {file.name}", visible=True)
 
         file_input.change(fn=handle_upload, inputs=file_input, outputs=uploaded_file_info)
-
-
-
+       
 demo.launch()
