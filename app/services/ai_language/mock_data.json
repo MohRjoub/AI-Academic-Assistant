@@ -1,0 +1,279 @@
+{
+  "status": "succeeded",
+  "createdDateTime": "2025-08-12T11:30:00Z",
+  "lastUpdatedDateTime": "2025-08-12T11:30:20Z",
+  "analyzeResult": {
+    "version": "2023-07-31",
+    "readResults": [
+      {
+        "page": 1,
+        "language": "en",
+        "angle": 0,
+        "width": 8.5,
+        "height": 11,
+        "unit": "inch",
+        "lines": [
+          {
+            "text": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+            "boundingBox": [100, 50, 700, 50, 700, 80, 100, 80],
+            "confidence": 0.99
+          },
+          {
+            "text": "Aurélien Géron",
+            "boundingBox": [100, 90, 350, 90, 350, 110, 100, 110],
+            "confidence": 0.98
+          },
+          {
+            "text": "Publisher: O'Reilly Media",
+            "boundingBox": [100, 130, 350, 130, 350, 150, 100, 150],
+            "confidence": 0.97
+          },
+          {
+            "text": "Publication Year: 2019",
+            "boundingBox": [100, 170, 320, 170, 320, 190, 100, 190],
+            "confidence": 0.96
+          },
+          {
+            "text": "ISBN: 978-1492032649",
+            "boundingBox": [100, 210, 320, 210, 320, 230, 100, 230],
+            "confidence": 0.96
+          },
+          {
+            "text": "Summary",
+            "boundingBox": [100, 270, 200, 270, 200, 290, 100, 290],
+            "confidence": 0.95
+          },
+          {
+            "text": "This comprehensive book provides hands-on experience in machine learning using Python's key libraries including Scikit-Learn, Keras, and TensorFlow...",
+            "boundingBox": [100, 300, 700, 300, 700, 350, 100, 350],
+            "confidence": 0.94
+          }
+        ]
+      },
+      {
+        "page": 2,
+        "language": "en",
+        "angle": 0,
+        "width": 8.5,
+        "height": 11,
+        "unit": "inch",
+        "lines": [
+          {
+            "text": "Table of Contents",
+            "boundingBox": [100, 50, 350, 50, 350, 80, 100, 80],
+            "confidence": 0.98
+          }
+        ]
+      }
+    ],
+    "documentResults": [
+      {
+        "docType": "form-BookDetails",
+        "fields": {
+          "Title": {
+            "type": "string",
+            "valueString": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+            "confidence": 0.99
+          },
+          "Author": {
+            "type": "string",
+            "valueString": "Aurélien Géron",
+            "confidence": 0.98
+          },
+          "Publisher": {
+            "type": "string",
+            "valueString": "O'Reilly Media",
+            "confidence": 0.97
+          },
+          "PublicationYear": {
+            "type": "integer",
+            "valueInteger": 2019,
+            "confidence": 0.95
+          },
+          "ISBN": {
+            "type": "string",
+            "valueString": "978-1492032649",
+            "confidence": 0.96
+          },
+          "Summary": {
+            "type": "string",
+            "valueString": "This comprehensive book provides hands-on experience in machine learning using Python's key libraries including Scikit-Learn, Keras, and TensorFlow. It covers everything from fundamental concepts to advanced deep learning techniques.",
+            "confidence": 0.94
+          }
+        }
+      },
+      {
+        "docType": "form-TableOfContents",
+        "fields": {
+          "Chapters": {
+            "type": "array",
+            "valueArray": [
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Introduction to Machine Learning",
+                  "confidence": 0.98
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 1,
+                  "confidence": 0.99
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "End-to-End Machine Learning Project",
+                  "confidence": 0.97
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 23,
+                  "confidence": 0.98
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Classification",
+                  "confidence": 0.97
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 45,
+                  "confidence": 0.98
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Training Models",
+                  "confidence": 0.96
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 67,
+                  "confidence": 0.97
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Support Vector Machines",
+                  "confidence": 0.95
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 89,
+                  "confidence": 0.97
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Decision Trees",
+                  "confidence": 0.96
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 113,
+                  "confidence": 0.96
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Ensemble Learning and Random Forests",
+                  "confidence": 0.95
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 137,
+                  "confidence": 0.95
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Dimensionality Reduction",
+                  "confidence": 0.94
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 163,
+                  "confidence": 0.95
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Introduction to Neural Networks",
+                  "confidence": 0.93
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 189,
+                  "confidence": 0.94
+                }
+              },
+              {
+                "ChapterTitle": {
+                  "type": "string",
+                  "valueString": "Training Deep Neural Nets",
+                  "confidence": 0.92
+                },
+                "PageNumber": {
+                  "type": "integer",
+                  "valueInteger": 213,
+                  "confidence": 0.93
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "pageResults": [
+      {
+        "page": 2,
+        "tables": [
+          {
+            "rowCount": 10,
+            "columnCount": 2,
+            "cells": [
+              { "rowIndex": 0, "columnIndex": 0, "text": "Chapter Title", "confidence": 0.99, "isHeader": true },
+              { "rowIndex": 0, "columnIndex": 1, "text": "Page Number", "confidence": 0.99, "isHeader": true },
+
+              { "rowIndex": 1, "columnIndex": 0, "text": "Introduction to Machine Learning", "confidence": 0.98 },
+              { "rowIndex": 1, "columnIndex": 1, "text": "1", "confidence": 0.99 },
+
+              { "rowIndex": 2, "columnIndex": 0, "text": "End-to-End Machine Learning Project", "confidence": 0.97 },
+              { "rowIndex": 2, "columnIndex": 1, "text": "23", "confidence": 0.98 },
+
+              { "rowIndex": 3, "columnIndex": 0, "text": "Classification", "confidence": 0.97 },
+              { "rowIndex": 3, "columnIndex": 1, "text": "45", "confidence": 0.98 },
+
+              { "rowIndex": 4, "columnIndex": 0, "text": "Training Models", "confidence": 0.96 },
+              { "rowIndex": 4, "columnIndex": 1, "text": "67", "confidence": 0.97 },
+
+              { "rowIndex": 5, "columnIndex": 0, "text": "Support Vector Machines", "confidence": 0.95 },
+              { "rowIndex": 5, "columnIndex": 1, "text": "89", "confidence": 0.97 },
+
+              { "rowIndex": 6, "columnIndex": 0, "text": "Decision Trees", "confidence": 0.96 },
+              { "rowIndex": 6, "columnIndex": 1, "text": "113", "confidence": 0.96 },
+
+              { "rowIndex": 7, "columnIndex": 0, "text": "Ensemble Learning and Random Forests", "confidence": 0.95 },
+              { "rowIndex": 7, "columnIndex": 1, "text": "137", "confidence": 0.95 },
+
+              { "rowIndex": 8, "columnIndex": 0, "text": "Dimensionality Reduction", "confidence": 0.94 },
+              { "rowIndex": 8, "columnIndex": 1, "text": "163", "confidence": 0.95 },
+
+              { "rowIndex": 9, "columnIndex": 0, "text": "Introduction to Neural Networks", "confidence": 0.93 },
+              { "rowIndex": 9, "columnIndex": 1, "text": "189", "confidence": 0.94 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
