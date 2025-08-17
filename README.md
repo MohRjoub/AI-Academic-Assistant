@@ -26,6 +26,19 @@ AI Academic Assistant is a smart learning platform that helps students manage th
   `conda env update --file environment.yml --prune`
 
 
+## Code Style & Linting  
+
+We use [pylint](https://pylint.readthedocs.io/) and [autopep8] to keep the codebase clean and consistent.
+
+- **Run linting checks**:
+    `pylint .`  
+
+* **Automatically fix formatting issues**:
+
+   ` autopep8 --in-place --aggressive --aggressive app.py`  
+
+ Please lint and format your code before submitting a PR.
+
 
 # Build and Test
 TODO: Describe and show how to build your code and run the tests. 

@@ -1,7 +1,11 @@
-import openai
+"""Lightweight OpenAI chat client wrapper."""
 from typing import List, Dict, Optional
+import openai
+
 
 class OpenAIClient:
+    """Thin wrapper around the OpenAI Python SDK (v1.x)."""
+
     def __init__(self, api_key: str, model: str = "gpt-3.5-turbo"):
         """
         Initialize the OpenAI client.
@@ -30,7 +34,7 @@ class OpenAIClient:
         :return: Assistant reply text
         """
         try:
-            response = openai.ChatCompletion.create(
+            response = openai.ChatCompletion.create(        # pylint: disable=no-member
                 model=self.model,
                 messages=messages,
                 temperature=temperature,
@@ -60,7 +64,10 @@ class OpenAIClient:
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": prompt}
         ]
-        return self.chat(messages, temperature=temperature, max_tokens=max_tokens)
+        return self.chat(
+            messages,
+            temperature=temperature,
+            max_tokens=max_tokens)
 
     def create_system_message(self, content: str) -> Dict[str, str]:
         """

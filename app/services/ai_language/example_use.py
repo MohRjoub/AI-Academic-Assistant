@@ -24,10 +24,17 @@ def extract_book_details(data: dict) -> Dict[str, str]:
             fields = doc.get("fields", {})
             details["Title"] = fields.get("Title", {}).get("valueString", "")
             details["Author"] = fields.get("Author", {}).get("valueString", "")
-            details["Publisher"] = fields.get("Publisher", {}).get("valueString", "")
-            details["PublicationYear"] = str(fields.get("PublicationYear", {}).get("valueInteger", ""))
+            details["Publisher"] = fields.get(
+                "Publisher", {}).get(
+                "valueString", "")
+            details["PublicationYear"] = str(
+                fields.get(
+                    "PublicationYear", {}).get(
+                    "valueInteger", ""))
             details["ISBN"] = fields.get("ISBN", {}).get("valueString", "")
-            details["Summary"] = fields.get("Summary", {}).get("valueString", "")
+            details["Summary"] = fields.get(
+                "Summary", {}).get(
+                "valueString", "")
     return details
 
 
@@ -36,11 +43,22 @@ def extract_chapters(data: dict) -> List[Dict[str, str]]:
     chapters = []
     for doc in data.get("analyzeResult", {}).get("documentResults", []):
         if doc.get("docType") == "form-TableOfContents":
-            for chapter in doc.get("fields", {}).get("Chapters", {}).get("valueArray", []):
-                chapter_title = chapter.get("ChapterTitle", {}).get("valueString", "")
-                page_number = chapter.get("PageNumber", {}).get("valueInteger", "")
+            for chapter in doc.get(
+                "fields",
+                {}).get(
+                "Chapters",
+                {}).get(
+                "valueArray",
+                    []):
+                chapter_title = chapter.get(
+                    "ChapterTitle", {}).get(
+                    "valueString", "")
+                page_number = chapter.get(
+                    "PageNumber", {}).get(
+                    "valueInteger", "")
                 if chapter_title and page_number:
-                    chapters.append({"title": chapter_title, "page": page_number})
+                    chapters.append(
+                        {"title": chapter_title, "page": page_number})
     return chapters
 
 
@@ -73,7 +91,8 @@ def main():
         print("\n=== Recognized Entities from Extracted Text ===")
         entities = analytics.recognize_entities(full_text)
         for ent in entities:
-            print(f"{ent['text']} (Category: {ent['category']}, Confidence: {ent['confidence_score']:.2f})")
+            print(
+                f"{ent['text']} (Category: {ent['category']}, Confidence: {ent['confidence_score']:.2f})")
 
 
 if __name__ == "__main__":

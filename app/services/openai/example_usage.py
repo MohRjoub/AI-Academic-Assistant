@@ -1,8 +1,11 @@
+"""Minimal examples for the OpenAIClient wrapper."""
 import os
 from openai_client import OpenAIClient
 
-def main():
-    # Load API key from environment variable 
+
+def main() -> None:
+    """Run a few sample calls against the OpenAIClient."""
+    # Load API key from environment variable
     api_key = os.getenv("OPENAI_API_KEY")
 
     client = OpenAIClient(api_key=api_key, model="gpt-3.5-turbo")
@@ -10,7 +13,8 @@ def main():
     # Example 1: Using chat() with prepared messages
     messages = [
         client.create_system_message("You are a helpful assistant."),
-        client.create_user_message("Explain quantum computing in simple terms."),
+        client.create_user_message(
+            "Explain quantum computing in simple terms."),
     ]
     response1 = client.chat(messages)
     print("Example 1 Response:", response1)
@@ -26,6 +30,7 @@ def main():
     ]
     response3 = client.chat(messages, temperature=0.9, max_tokens=150)
     print("Example 3 Response:", response3)
+
 
 if __name__ == "__main__":
     main()

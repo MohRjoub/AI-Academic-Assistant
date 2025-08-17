@@ -4,8 +4,10 @@ import gradio as gr
 from .login_constants import GOOGLE_ICON, MICROSOFT_ICON
 from .login_utils import simulate_login, form_login
 
+
 def get_login_ui():
-    login_status = gr.Textbox(visible=False, interactive=False, label="Login Status")
+    login_status = gr.Textbox(
+        visible=False, interactive=False, label="Login Status")
     login_state = gr.State(False)
 
     with gr.Column(elem_id="login-section", visible=True, elem_classes=["login-container"]) as login_view:
@@ -17,13 +19,27 @@ def get_login_ui():
         </div>
         """)
 
-        email_input = gr.Textbox(label="Email", placeholder="you@example.com", interactive=True)
-        password_input = gr.Textbox(label="Password", type="password", placeholder="Enter your password", interactive=True)
-        login_btn = gr.Button("Login", variant="primary", elem_id="custom-login-btn")
+        email_input = gr.Textbox(
+            label="Email", placeholder="you@example.com", interactive=True)
+        password_input = gr.Textbox(
+            label="Password",
+            type="password",
+            placeholder="Enter your password",
+            interactive=True)
+        login_btn = gr.Button("Login", variant="primary",
+                              elem_id="custom-login-btn")
 
-        login_message = gr.Textbox(visible=False, interactive=False, label="Message", lines=2, elem_id="login-message")
+        login_message = gr.Textbox(
+            visible=False,
+            interactive=False,
+            label="Message",
+            lines=2,
+            elem_id="login-message")
 
-        login_btn.click(fn=form_login, inputs=[email_input, password_input], outputs=[login_message, login_state, login_view, login_view])
+        login_btn.click(
+            fn=form_login, inputs=[
+                email_input, password_input], outputs=[
+                login_message, login_state, login_view, login_view])
 
         gr.HTML("<hr style='margin: 30px 0;'>")
 
