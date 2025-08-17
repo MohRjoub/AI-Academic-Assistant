@@ -1,0 +1,49 @@
+trigger:
+- main
+- users/*
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  CONDA_ENV_NAME: 'ai-academic-assistant'
+  CONDA_PATH: '$(HOME)/miniconda'
+
+steps:
+# 1. Cache Conda packages
+- task: Cache@2
+  inputs:
+    key: 'conda | "$(Agent.OS)" | environment.yml'
+    path: $(CONDA_PATH)/pkgs
+  displayName: 'Cache Conda Packages'
+
+# 2. Install Miniconda if not cached
+- script: |
+    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O miniconda.sh
+    bash miniconda.sh -b -p $(CONDA_PATH)
+    export PATH="$(CONDA_PATH)/bin:$PATH"
+    conda init bash
+    source ~/.bashrc
+  displayName: 'Install Miniconda'
+
+# 3. Create or update Conda environment
+- script: |
+    eval "$(conda shell.bash hook)"
+    if conda env list | grep -q $(CONDA_ENV_NAME); then
+        echo "Environment exists, updating..."
+        conda env update -f environment.yml
+    else
+        echo "Creating environment..."
+        conda env create -f environment.yml
+    fi
+    conda activate $(CONDA_ENV_NAME)
+    conda info --envs
+  displayName: 'Create or Update Conda Environment'
+
+# 4. Install development dependencies including pre-commit
+- script: |
+    eval "$(conda shell.bash hook)"
+    conda activate $(CONDA_ENV_NAME)
+  displayName: 'Install Dev Dependencies'
+
+
