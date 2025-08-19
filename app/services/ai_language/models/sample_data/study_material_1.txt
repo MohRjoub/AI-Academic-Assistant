@@ -1,0 +1,1 @@
+Machine Learning is a field of artificial intelligence that uses statistical techniques to give computer systems the ability to "learn" from data. It includes supervised, unsupervised, and reinforcement learning methods. Key algorithms include decision trees, support vector machines, and neural networks.

@@ -1,0 +1,1 @@
+In computer networks, TCP/IP is the fundamental protocol suite used for communication over the internet. TCP ensures reliable data transmission, while IP handles routing of packets to their destination. Other protocols include HTTP, FTP, and DNS.
