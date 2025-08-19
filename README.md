@@ -39,6 +39,14 @@ We use [pylint](https://pylint.readthedocs.io/) and [autopep8] to keep the codeb
 
  Please lint and format your code before submitting a PR.
 
+### 🔑 Using Azure Key Vault for Secrets
+
+This project uses Azure Key Vault to manage sensitive information like API keys and passwords. Follow these steps to ensure your local environment and deployment can access the secrets safely.
+
+- Prerequisites
+   - Azure CLI installed (az command).
+   - Log in to Azure:
+      `az login`
 
 # Build and Test
 TODO: Describe and show how to build your code and run the tests. 

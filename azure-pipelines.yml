@@ -1,6 +1,6 @@
 trigger:
-- main
-- users/*
+  - main
+  - users/*
 
 pool:
   vmImage: ubuntu-latest
@@ -23,7 +23,6 @@ steps:
     bash miniconda.sh -b -p $(CONDA_PATH)
     export PATH="$(CONDA_PATH)/bin:$PATH"
     conda init bash
-    source ~/.bashrc
   displayName: 'Install Miniconda'
 
 # 3. Create or update Conda environment
@@ -40,10 +39,14 @@ steps:
     conda info --envs
   displayName: 'Create or Update Conda Environment'
 
-# 4. Install development dependencies including pre-commit
+# 4. Run Unit Tests (pytest marker: unit)
 - script: |
     eval "$(conda shell.bash hook)"
     conda activate $(CONDA_ENV_NAME)
-  displayName: 'Install Dev Dependencies'
+    pytest -m unit --junitxml=unit-test-results.xml
+  displayName: 'Run Unit Tests'
 
-
+- task: PublishTestResults@2
+  inputs:
+    testResultsFiles: '**/unit-test-results.xml'
+    testRunTitle: 'Unit Tests'

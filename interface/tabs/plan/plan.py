@@ -1,114 +1,16 @@
 """Study Plan tab: UI + simple mock plan generator."""
-import random
-from datetime import datetime, timedelta
+import traceback
 import gradio as gr
+import os
 
+from .openai_client import generate_study_plan_with_ai
 
-CSS_PATH = "interface/tabs/plan/style.css"
-
-with open(CSS_PATH, "r", encoding="utf-8") as f:
+# Load external CSS
+style_path = os.path.join(os.path.dirname(__file__), "style.css")
+with open(style_path, "r") as f:
     css = f.read()
 
-
-def generate_study_plan(
-        subject: str,
-        duration_days: int,
-        hours_per_day: float,
-        goals: str) -> dict:
-    """Create a simple mock study plan dictionary."""
-    topics_db = {
-        "Mathematics": [
-            "Algebra",
-            "Calculus",
-            "Statistics",
-            "Geometry",
-            "Trigonometry",
-            "Linear Algebra"],
-        "Computer Science": [
-            "Data Structures",
-            "Algorithms",
-            "Database Systems",
-            "Web Development",
-            "Machine Learning",
-            "Software Engineering"],
-        "Physics": [
-            "Classical Mechanics",
-            "Thermodynamics",
-            "Electromagnetism",
-            "Quantum Physics",
-            "Optics",
-            "Nuclear Physics"],
-        "Chemistry": [
-            "Organic Chemistry",
-            "Inorganic Chemistry",
-            "Physical Chemistry",
-            "Biochemistry",
-            "Analytical Chemistry"],
-        "Biology": [
-            "Cell Biology",
-            "Genetics",
-            "Ecology",
-            "Human Anatomy",
-            "Molecular Biology",
-            "Evolution"],
-        "History": [
-            "Ancient History",
-            "Medieval History",
-            "Modern History",
-            "World Wars",
-            "Cultural History",
-            "Political History"],
-        "Literature": [
-            "Poetry Analysis",
-            "Novel Studies",
-            "Drama",
-            "Literary Theory",
-            "Creative Writing",
-            "Comparative Literature"]}
-
-    topics = topics_db.get(
-        subject, ["Topic 1", "Topic 2", "Topic 3", "Topic 4", "Topic 5"])
-
-    study_plan = {
-        "subject": subject,
-        "duration": f"{duration_days} days",
-        "daily_hours": hours_per_day,
-        "goals": goals,
-        "generated_date": datetime.now().strftime("%Y-%m-%d"),
-        "days": []
-    }
-
-    for day in range(1, int(duration_days) + 1):
-        day_topics = random.sample(topics, min(2, len(topics)))
-
-        day_plan = {
-            "day": day,
-            "date": (
-                datetime.now() +
-                timedelta(
-                    days=day -
-                    1)).strftime("%Y-%m-%d"),
-            "title": f"Day {day}: {', '.join(day_topics)}",
-            "topics": day_topics,
-            "activities": []}
-
-        if hours_per_day >= 2:
-            day_plan["activities"] = [
-                f"Study {day_topics[0]} (60 min)",
-                f"Practice {day_topics[1] if len(day_topics) > 1 else day_topics[0]} (30 min)",
-                "Review & Notes (30 min)" if hours_per_day >= 3 else "Quick Review (15 min)"]
-        else:
-            day_plan["activities"] = [
-                f"Focus on {day_topics[0]} ({int(hours_per_day * 60)} min)"]
-
-        day_plan["estimated_hours"] = hours_per_day
-        study_plan["days"].append(day_plan)
-
-    return study_plan
-
-
-def format_study_plan_html(study_plan: dict) -> str:
-    """Convert a study plan dict into styled HTML."""
+def format_study_plan_html(study_plan):
     if not study_plan:
         return (
             "<div class='no-plan'>No study plan generated yet. "
@@ -160,7 +62,7 @@ def format_study_plan_html(study_plan: dict) -> str:
                 <ul class="activities-list">
                     {activities_html}
                 </ul>
-                <div class="time-estimate">Est. {day_plan['estimated_hours']} hours</div>
+                <div class="time-estimate">Est. {study_plan['daily_hours']} hours</div>
             </div>
             """
 
@@ -180,9 +82,8 @@ def format_study_plan_html(study_plan: dict) -> str:
 
     return html
 
-
 def create_study_plan_interface(
-    subject: str, duration_days: int, hours: float, goals: str
+    subject: str, duration_days: int, hours: float, goals: str, topics: list[str] = None
 ) -> tuple[str, str]:
     """Generate and format a study plan for the given subject.
 
@@ -198,12 +99,11 @@ def create_study_plan_interface(
             - Status message indicating success or failure.
     """
     try:
-        study_plan = generate_study_plan(subject, duration_days, hours, goals)
-        html_output = format_study_plan_html(study_plan)
+        study_plan = generate_study_plan_with_ai(subject, duration_days, hours, goals, topics)
+        html_output = format_study_plan_html(study_plan)        
         return html_output, f"✅ Study plan generated successfully for {subject}!"
-    except (ValueError, RuntimeError) as exc:
-        error_html = "<div class='error'>Failed to generate study plan. Please try again.</div>"
-        return error_html, f"❌ Error: {exc}"
+    except Exception as e:
+        return "<div class='error'>Failed to generate study plan. Please try again.</div>", None, f"❌ Error: {str(e)}"
 
 
 def get_study_plan_tab():
@@ -253,10 +153,9 @@ def get_study_plan_tab():
                         "<div class='no-plan'>No study plan generated yet.</div>")
 
             def handle_generation(duration_days, hours, goals):
-                return create_study_plan_interface(
-                    "Mathematics", duration_days, hours, goals)
-
-            generate_btn.click(  # pylint: disable=no-member
+                return create_study_plan_interface("Mathematics", duration_days, hours, goals)
+            
+            generate_btn.click(# pylint: disable=no-member
                 fn=handle_generation,
                 inputs=[duration_days, hours, goals],
                 outputs=[study_plan_display, status]
