@@ -25,4 +25,3 @@ class Preprocessor:
 if __name__ == "__main__":
     pre = Preprocessor()
     data = pre.get_training_data()
-

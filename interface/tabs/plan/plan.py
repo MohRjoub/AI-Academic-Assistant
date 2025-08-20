@@ -1,16 +1,26 @@
 """Study Plan tab: UI + simple mock plan generator."""
-import traceback
-import gradio as gr
 import os
+import traceback
+
+import gradio as gr
 
 from .openai_client import generate_study_plan_with_ai
 
 # Load external CSS
 style_path = os.path.join(os.path.dirname(__file__), "style.css")
-with open(style_path, "r") as f:
+with open(style_path, "r", encoding="utf-8") as f:
     css = f.read()
 
 def format_study_plan_html(study_plan):
+    """
+    Convert a study plan dictionary into a styled HTML string.
+
+    Args:
+        study_plan (dict): Study plan data containing days, topics, activities, etc.
+
+    Returns:
+        str: HTML representation of the study plan.
+    """
     if not study_plan:
         return (
             "<div class='no-plan'>No study plan generated yet. "
@@ -83,7 +93,7 @@ def format_study_plan_html(study_plan):
     return html
 
 def create_study_plan_interface(
-    subject: str, duration_days: int, hours: float, goals: str, topics: list[str] = None
+    subject: str, duration_days: int, hours: float, goals: str, topics: list[str]
 ) -> tuple[str, str]:
     """Generate and format a study plan for the given subject.
 
@@ -100,11 +110,14 @@ def create_study_plan_interface(
     """
     try:
         study_plan = generate_study_plan_with_ai(subject, duration_days, hours, goals, topics)
-        html_output = format_study_plan_html(study_plan)        
+        html_output = format_study_plan_html(study_plan)
         return html_output, f"✅ Study plan generated successfully for {subject}!"
-    except Exception as e:
-        return "<div class='error'>Failed to generate study plan. Please try again.</div>", None, f"❌ Error: {str(e)}"
-
+    except Exception as _:
+        error_details = traceback.format_exc()
+        return (
+            "<div class='error'>Failed to generate study plan. Please try again.</div>",
+            f"❌ Error:\n{error_details}"
+        )
 
 def get_study_plan_tab():
     """Render the 'Study Plan' tab in the UI.
@@ -153,8 +166,8 @@ def get_study_plan_tab():
                         "<div class='no-plan'>No study plan generated yet.</div>")
 
             def handle_generation(duration_days, hours, goals):
-                return create_study_plan_interface("Mathematics", duration_days, hours, goals)
-            
+                return create_study_plan_interface("Mathematics", duration_days, hours, goals,
+["Algebra", "Calculus", "Statistics", "Geometry", "Trigonometry"])
             generate_btn.click(# pylint: disable=no-member
                 fn=handle_generation,
                 inputs=[duration_days, hours, goals],

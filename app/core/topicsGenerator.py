@@ -69,5 +69,4 @@ class TopicGenerator:
 
 if __name__ == "__main__":
     generator = TopicGenerator(ENDPOINT, API_KEY, PROJECT_NAME, DEPLOYMENT_NAME)
-    topics = generator.generate_topics() 
-
+    topics = generator.generate_topics()
