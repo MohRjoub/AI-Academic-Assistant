@@ -51,6 +51,12 @@ This project uses Azure Key Vault to manage sensitive information like API keys 
 # Build and Test
 TODO: Describe and show how to build your code and run the tests. 
 
+# Install Pre-Commit Hooks for Automatic Checks
+1. Install pre-commit
+    `pip install pre-commit`
+2. Install the hooks for automatic checks on commit and push
+   `pre-commit install --hook-type pre-commit --hook-type pre-push`
+
 # Contribute
 TODO: Explain how other users and developers can contribute to make your code better. 
 
