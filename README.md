@@ -45,7 +45,9 @@ We use [pylint](https://pylint.readthedocs.io/) and [autopep8] to keep the codeb
 
 * **Automatically fix formatting issues**:
 
-   ` autopep8 --in-place --aggressive --aggressive app.py`
+   The example below uses `app.py`, but you should replace it with the name of your own file.
+
+   `autopep8 --in-place --aggressive --aggressive app.py`
 
  Please lint and format your code before submitting a PR.
 

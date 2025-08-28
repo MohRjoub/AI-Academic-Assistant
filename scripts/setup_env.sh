@@ -18,6 +18,9 @@ ENDPOINT=https://teamfopenai.openai.azure.com/
 
 # Local dev configs
 DEBUG=true
+
+# Azure Document Intelligence
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT=https://teamf-document-intelligence.cognitiveservices.azure.com/
 EOL
 
   echo ".env file created successfully at $ENV_FILE"
