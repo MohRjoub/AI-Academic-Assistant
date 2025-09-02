@@ -2,7 +2,6 @@ import os
 import uuid
 import json
 import fitz
-import gradio as gr
 from dotenv import load_dotenv
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from azure.core.credentials import AzureKeyCredential
