@@ -11,7 +11,7 @@ class Topic:
     title: str
     description: str
     summary: str
-
+    explain: str
 
 @dataclass
 class CourseMaterial:
