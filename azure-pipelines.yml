@@ -1,3 +1,55 @@
+# trigger:
+#   - main
+#   - users/*
+
+# pool:
+#   vmImage: ubuntu-latest
+
+# variables:
+#   CONDA_ENV_NAME: 'ai-academic-assistant'
+#   CONDA_PATH: '$(HOME)/miniconda'
+
+# steps:
+# # 1. Cache Conda packages
+# - task: Cache@2
+#   inputs:
+#     key: 'conda | "$(Agent.OS)" | environment.yml'
+#     path: $(CONDA_PATH)/pkgs
+#   displayName: 'Cache Conda Packages'
+
+# # 2. Install Miniconda if not cached
+# - script: |
+#     wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O miniconda.sh
+#     bash miniconda.sh -b -p $(CONDA_PATH)
+#     export PATH="$(CONDA_PATH)/bin:$PATH"
+#     conda init bash
+#   displayName: 'Install Miniconda'
+
+# # 3. Create or update Conda environment
+# - script: |
+#     eval "$(conda shell.bash hook)"
+#     if conda env list | grep -q $(CONDA_ENV_NAME); then
+#         echo "Environment exists, updating..."
+#         conda env update -f environment.yml
+#     else
+#         echo "Creating environment..."
+#         conda env create -f environment.yml
+#     fi
+#     conda activate $(CONDA_ENV_NAME)
+#     conda info --envs
+#   displayName: 'Create or Update Conda Environment'
+
+# # 4. Run Unit Tests (pytest marker: unit)
+# - script: |
+#     eval "$(conda shell.bash hook)"
+#     conda activate $(CONDA_ENV_NAME)
+#     pytest -m unit --junitxml=unit-test-results.xml
+#   displayName: 'Run Unit Tests'
+
+# - task: PublishTestResults@2
+#   inputs:
+#     testResultsFiles: '**/unit-test-results.xml'
+#     testRunTitle: 'Unit Tests'
 trigger:
   - main
   - users/*
@@ -8,6 +60,8 @@ pool:
 variables:
   CONDA_ENV_NAME: 'ai-academic-assistant'
   CONDA_PATH: '$(HOME)/miniconda'
+  AZURE_WEBAPP_NAME: 'team-f-app'   
+  AZURE_RESOURCE_GROUP: 'T-Project-F'  
 
 steps:
 # 1. Cache Conda packages
@@ -39,7 +93,30 @@ steps:
     conda info --envs
   displayName: 'Create or Update Conda Environment'
 
-# 4. Run Unit Tests (pytest marker: unit)
+# 4. Install pre-commit and pylint
+- script: |
+    eval "$(conda shell.bash hook)"
+    conda activate $(CONDA_ENV_NAME)
+    pip install pre-commit pylint
+    pre-commit install
+  displayName: 'Install pre-commit and pylint'
+
+# 5. Run linting
+- script: |
+    eval "$(conda shell.bash hook)"
+    conda activate $(CONDA_ENV_NAME)
+    pylint app/ > pylint.log || true
+    cat pylint.log
+  displayName: 'Run pylint'
+
+# 6. Run pre-commit hooks
+- script: |
+    eval "$(conda shell.bash hook)"
+    conda activate $(CONDA_ENV_NAME)
+    pre-commit run --all-files
+  displayName: 'Run pre-commit hooks'
+
+# 7. Run Unit Tests (pytest marker: unit)
 - script: |
     eval "$(conda shell.bash hook)"
     conda activate $(CONDA_ENV_NAME)
@@ -50,3 +127,13 @@ steps:
   inputs:
     testResultsFiles: '**/unit-test-results.xml'
     testRunTitle: 'Unit Tests'
+
+# 8. Deploy to Azure Web App
+- task: AzureWebApp@1
+  displayName: 'Deploy to Azure Web App'
+  inputs:
+    azureSubscription: 'your-azure-service-connection' 
+    appName: '$(AZURE_WEBAPP_NAME)'
+    resourceGroupName: '$(AZURE_RESOURCE_GROUP)'
+    package: '$(System.DefaultWorkingDirectory)' 
+    deploymentMethod: 'auto'

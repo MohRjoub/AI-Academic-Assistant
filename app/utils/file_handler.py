@@ -13,18 +13,19 @@ try:
 except ImportError:
     Presentation = None
 
-from app.services.key_vault_service import KeyVaultService
 from app.services.Summarization.summary_service import SummaryService
 from app.utils.pptx_processor import PPTXProcessor
-from azure.identity import DefaultAzureCredential
-from azure.keyvault.secrets import SecretClient
+
+load_dotenv()
 
 
-def build_summary_service(vault_url: str | None = None) -> SummaryService:
-    """Build summary service from Key Vault secrets."""
-    kv = KeyVaultService(vault_url)
-    endpoint = kv.get_secret("AzureLanguageEndpoint")
-    key = kv.get_secret("AzureLanguageKey")
+def build_summary_service() -> SummaryService:
+    load_dotenv()
+    """Build summary service from .env secrets instead of Key Vault."""
+    endpoint = os.getenv("AZURE_LANGUAGE_ENDPOINT")
+    key = os.getenv("AZURE_LANGUAGE_KEY")
+    if not endpoint or not key:
+        raise ValueError("Missing AZURE_LANGUAGE_ENDPOINT or AZURE_LANGUAGE_KEY in .env")
     return SummaryService(endpoint, key)
 
 
@@ -33,18 +34,13 @@ class DocumentAnalyzer:
 
     def __init__(self):
         load_dotenv()
-
-        vault_url = os.getenv("VAULT_URL")
-        if not vault_url:
-            raise ValueError("Missing VAULT_URL in .env file")
-
-        credential = DefaultAzureCredential()
-        secret_client = SecretClient(vault_url=vault_url, credential=credential)
-
-        form_recognizer_key = secret_client.get_secret("FORMRECOGNIZERKEY").value
+        form_recognizer_key = os.getenv("AZURE_DOCUMENT_KEY")
         endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
-        if not endpoint:
-            raise ValueError("Missing AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT in .env file")
+        print( form_recognizer_key ,endpoint)
+        if not form_recognizer_key or not endpoint:
+            raise ValueError(
+                "Missing FORMRECOGNIZER_KEY or AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT in .env"
+            )
 
         self.client = DocumentIntelligenceClient(
             endpoint=endpoint,
@@ -96,9 +92,7 @@ class DocumentAnalyzer:
 
         try:
             if ext == ".pdf":
-                features = [
-                    DocumentAnalysisFeature.STYLE_FONT,
-                ]
+                features = [DocumentAnalysisFeature.STYLE_FONT]
                 with open(file_path, "rb") as f:
                     file_bytes = f.read()
 
@@ -109,7 +103,6 @@ class DocumentAnalyzer:
                     features=features,
                 )
                 result = poller.result()
-
                 styled_text = self.extract_text_with_styles(file_path)
 
                 output_json = {
@@ -120,9 +113,7 @@ class DocumentAnalyzer:
                 with open(json_path, "w", encoding="utf-8") as f:
                     json.dump(output_json, f, indent=2, ensure_ascii=False)
 
-                return (
-                    f"Analysis complete.\nJSON saved to {json_path}"
-                )
+                return f"Analysis complete.\nJSON saved to {json_path}"
 
             if ext == ".pptx":
                 styled_text = self.extract_text_from_pptx(file_path)
