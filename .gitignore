@@ -24,3 +24,11 @@ data/
 # Python virtual environment folder (if used)
 venv/
 env/
+
+stored_figures
+
+processor_output
+
+outputs
+
+openai_outputs

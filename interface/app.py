@@ -36,4 +36,6 @@ with gr.Blocks(css=css) as demo:
         brain_b64=BRAIN
     )
 
+# port = int(os.getenv("PORT", 7860))
+# demo.launch(server_name="0.0.0.0", server_port=port)
 demo.launch()

@@ -1,114 +1,101 @@
-"""
-topic_summarizer.py
-
-Provides the TopicSummarizer class, which summarizes structured JSON data:
-- Summarizes each subtopic paragraph with extractive summarization.
-- Rolls up topic summaries from subtopic paragraphs using abstractive summarization
-(with extractive fallback).
-"""
-from __future__ import annotations
-from typing import Any, List, Dict, Optional
-
+"""Provides topic summarization with concise outputs."""
+from typing import Any, Dict
+from app.services.Summarization.summary_service import SummaryService
+import re
 
 class TopicSummarizer:
-    """
-   Goes through your topics/subtopics tree and:
-      - summarizes each subtopic's paragraph (extractive)
-      - summarizes each topic by rolling up all its subtopic paragraphs
-        (abstractive; fallback to extractive)
-    """
+    def __init__(self, summary_service: SummaryService):
+        self.service = summary_service
 
-    def __init__(self, service):
-        self.service = service
 
-    def _text(self, node: Dict[str, Any]) -> str:
-        """Fetch paragraph text from a node (topic/subtopic)."""
-        # multiple paragraphs, join them here .
-        return (node.get("paragraph") or "").strip()
-
-    def _summarize_subtopic(self, node: Dict[str, Any], sentence_count: int = 3) -> Optional[str]:
-        """Extractive summary for a single subtopic paragraph."""
-        text = self._text(node)
+    def _clean_extracted_text(self, text: str) -> str:
         if not text:
-            return None
+            return text
+
+        words = text.split()
+        cleaned_words = []
+        for word in words:
+            if not cleaned_words or word != cleaned_words[-1]:
+                cleaned_words.append(word)
+
+        cleaned_text = ' '.join(cleaned_words)
+
+        cleaned_text = re.sub(r'[^\w\s.,;:-]', ' ', cleaned_text)
+        cleaned_text = re.sub(r'\s+', ' ', cleaned_text).strip()
+
+        return cleaned_text
+
+    def _generate_concise_summary(self, text: str, max_length: int = 300) -> str:
+        if not text or len(text) < 30:
+            return text[:80] + "..." if len(text) > 80 else text
+
         try:
-            sentences = self.service.summarize_extractive(
-                text, sentence_count=sentence_count)
-            node["summary"] = sentences  # keep as list of sentences (faithful)
-            return text  # return raw text for topic roll-up
+            cleaned_text = self._clean_extracted_text(text)
+
+
+
+            summary = self.service.summarize_abstractive(cleaned_text)
+
+            if len(summary) > max_length:
+                sentences = summary.split('. ')
+                if len(sentences) > 1:
+                    summary = '. '.join(sentences[:2]) + '.'
+                else:
+                    summary = summary[:max_length]
+
+            return summary
+
         except Exception as e:
-            node["summary_error"] = str(e)
-            return None
+            print(f"Concise summarization failed: {e}")
+            return self._clean_extracted_text(text)
 
-    def _summarize_topic_from_subtopics(self, node: Dict[str, Any]) -> None:
-        """
-        Topic roll-up: concatenate subtopic paragraphs, prefer abstractive;
-        fallback to extractive if abstractive not produced.
-        """
-        subtopics: List[Dict[str, Any]] = node.get("subtopics", []) or []
-        # 1) summarize subtopics (extractive) AND collect their raw paragraphs
-        sub_paragraphs: List[str] = []
-        for st in subtopics:
-            # recurse first (if there’s deeper nesting)
-            self.summarize_node(st)
-            # summarize this subtopic (leaf behavior)
-            text = self._text(st)
-            if text:
-                self._summarize_subtopic(st)
-                sub_paragraphs.append(text)
-
-        # 2) choose the roll-up input
-        if sub_paragraphs:
-            combined = "\n\n".join(sub_paragraphs)
-        else:
-            # no subtopics (or no text in them) → fallback to the topic's own paragraph
-            combined = self._text(node)
-
-        if not combined:
-            node["summary"] = ""
-            return
-
-        # 3) abstractive preferred, extractive fallback
-        try:
-            abstr = self.service.summarize_abstractive(combined)
-        except Exception as e:
-            node["summary_error"] = f"abstractive_failed: {e}"
-            abstr = ""
-
-        if abstr:
-            node["summary"] = abstr  # a single string (nice prose)
-            node["summary_mode"] = "abstractive_from_subtopic_paragraphs"
-        else:
+    def _summarize_leaf_node(self, node: Dict[str, Any]) -> None:
+        text = node.get("paragraph", "")
+        if text and len(text) > 30:
             try:
-                ex = self.service.summarize_extractive(
-                    combined, sentence_count=5)
-                node["summary"] = " ".join(ex)
-                node["summary_mode"] = "extractive_fallback_from_subtopic_paragraphs"
+                node["summary"] = self._generate_concise_summary(text)
+                node["summary_mode"] = "abstractive_concise"
             except Exception as e:
-                node["summary_error"] = f"extractive_fallback_failed: {e}"
-                node["summary"] = ""
+                print(f"Leaf node summarization failed: {e}")
+                node["summary"] = text[:80] + "..." if len(text) > 80 else text
+                node["summary_mode"] = "original_text"
+        else:
+            node["summary"] = text
+            node["summary_mode"] = "original_text"
+
+    def _summarize_topic_node(self, node: Dict[str, Any]) -> None:
+        subtopics = node.get("subtopics", [])
+        for subtopic in subtopics:
+            self.summarize_node(subtopic)
+
+        subtexts = []
+        for subtopic in subtopics:
+            if subtopic.get("summary"):
+                subtexts.append(subtopic["summary"])
+            elif subtopic.get("paragraph"):
+                subtexts.append(subtopic.get("paragraph", ""))
+
+        combined_text = " ".join(subtexts)
+        if combined_text and len(combined_text) > 50:
+            try:
+                node["summary"] = self._generate_concise_summary(combined_text, 150)
+                node["summary_mode"] = "abstractive_concise"
+            except Exception as e:
+                print(f"Topic node summarization failed: {e}")
+                node["summary"] = combined_text[:80] + "..."
+                node["summary_mode"] = "truncated_text"
+        else:
+            node["summary"] = combined_text
+            node["summary_mode"] = "original_text"
 
     def summarize_node(self, node: Dict[str, Any]) -> None:
-        """Summarize a node appropriately based on presence of subtopics."""
-        subtopics = node.get("subtopics", []) or []
-        if subtopics:
-            # topic behavior (roll-up from children)
-            self._summarize_topic_from_subtopics(node)
+        if node.get("subtopics"):
+            self._summarize_topic_node(node)
         else:
-            # leaf (subtopic) behavior — extractive on its own paragraph
-            text = self._text(node)
-            if text:
-                try:
-                    sentences = self.service.summarize_extractive(
-                        text, sentence_count=3)
-                    node["summary"] = sentences
-                    node["summary_mode"] = "extractive_leaf"
-                except Exception as e:
-                    node["summary_error"] = str(e)
-                    node["summary"] = ""
+            self._summarize_leaf_node(node)
 
     def run(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Entry point for the whole JSON payload."""
         for topic in data.get("topics", []):
             self.summarize_node(topic)
+
         return data

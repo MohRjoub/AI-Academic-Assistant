@@ -1,54 +1,60 @@
-# interface/tabs/generate_topics/topics.py
+
 import gradio as gr
 from .models import Topic
 import os
 import json
-
-# Example topics for demonstration
-EXAMPLE_TOPICS = [
-    Topic(
-        title=f"Topic {i+1}",
-        description=f"This is a description for topic {i+1}",
-        summary=f"This is the summary paragraph for topic {i+1}",
-        explain=f"explain {i+1}"
-    )
-    for i in range(6)
-]
+import html
 
 def render_topics(topics: list[Topic]) -> str:
-    """Return HTML cards for topics with Quick Summary button behavior."""
-    html = '<div class="cards-container">'
+    html_output = '<div class="cards-container">'
     for idx, topic in enumerate(topics):
-        html += f"""
+        title_clean = html.escape(topic.title)
+        summary_clean = html.escape(topic.summary).replace('\n', '<br>')
+        explain_clean = html.escape(topic.explain).replace('\n', '<br>')
+
+        has_summary = topic.summary and topic.summary != "No summary available" and topic.summary != "Summary not available."
+
+        html_output += f"""
         <div class="card" id="card-{idx}">
-            <h2 id="title-{idx}">{topic.title}</h2>
-            <p id="desc-{idx}"></p>
-            <button class="summary-btn" id="summary-btn-{idx}"
-                onclick="
-                    document.getElementById('desc-{idx}').innerText = '{topic.summary}';
-                    document.getElementById('title-{idx}').innerText = 'Summary of {topic.title}';
-                    this.remove();
+            <h2 id="title-{idx}">{title_clean}</h2>
+            <div id="content-{idx}" style="display:none; margin-top:15px; padding:15px; background:#f8f9fa; border-radius:8px; border-left:4px solid #3498db;"></div>
+            <div class="card-actions">
+        """
+
+        if has_summary:
+            html_output += f"""
+                <button class="summary-btn" id="summary-btn-{idx}" onclick="
+                    document.getElementById('content-{idx}').innerHTML = `{summary_clean}`;
+                    document.getElementById('content-{idx}').style.display = 'block';
                 ">
-                Quick Summary
-            </button>
-            <button class="full-btn id="full-btn--{idx}"
-                onclick="
-                    document.getElementById('desc-{idx}').innerText = '{topic.explain}';
-                    document.getElementById('title-{idx}').innerText = 'Explain of {topic.title}';
-                    this.remove();
+                    Quick Summary
+                </button>
+                <button class="full-btn" id="full-btn-{idx}" onclick="
+                    document.getElementById('content-{idx}').innerHTML = `{explain_clean}`;
+                    document.getElementById('content-{idx}').style.display = 'block';
                 ">
-                Full Explanation
-            </button>
+                    Full Explanation
+                </button>
+            """
+        else:
+            html_output += f"""
+                <button class="full-btn" id="full-btn-{idx}" onclick="
+                    document.getElementById('content-{idx}').innerHTML = `{explain_clean}`;
+                    document.getElementById('content-{idx}').style.display = 'block';
+                ">
+                    Full Explanation
+                </button>
+            """
+
+        html_output += """
+            </div>
         </div>
         """
-    html += "</div>"
-    return html
+
+    html_output += "</div>"
+    return html_output
 
 def render_topics_section(topics: list[Topic] = None):
-    """Topics container (hidden by default)."""
-    if topics is None:
-        topics = EXAMPLE_TOPICS
-
     with gr.Column(visible=False, elem_id="results-section") as results_section:
         gr.HTML(
             """
@@ -59,10 +65,11 @@ def render_topics_section(topics: list[Topic] = None):
             </section>
             """
         )
-        topics_html = gr.HTML(render_topics(topics))
+        topics_html = gr.HTML(render_topics(topics) if topics else "<p>No topics found.</p>")
         new_file_btn = gr.Button("Upload Another File", variant="secondary", elem_id="new-file-btn")
+        formulas_button = gr.Button("Show Formulas", variant="secondary")
 
-    return results_section, topics_html, new_file_btn
+    return results_section, topics_html, new_file_btn,formulas_button
 
 def save_processor_output(result, folder="processor_output"):
     os.makedirs(folder, exist_ok=True)

@@ -1,8 +1,25 @@
+"""Home tab interface for the AI Academic Assistant using Gradio."""
+
 import gradio as gr
 import time
+from dotenv import load_dotenv
+
+# processors + rendering
 from interface.tabs.generate_topics.processors import FileProcessor
-from interface.tabs.generate_topics.topics import render_topics, render_topics_section, save_processor_output
-from interface.tabs.generate_topics.topics import Topic
+from interface.tabs.generate_topics.topics import (
+    render_topics,
+    render_topics_section,
+    save_processor_output,
+    Topic,
+)
+
+# utils
+from app.utils.summary_utils import summarize_topics, simple_summarize_text
+from interface.tabs.home.logic import show_formulas  # for formulas button
+
+
+load_dotenv()
+
 
 def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
     processor = FileProcessor()
@@ -39,7 +56,7 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
       <div class="step-number">03</div>
       <div class="step-icon"><img src="data:image/png;base64,{brain_b64}" alt="Brain" /></div>
       <div class="step-title">Learn</div>
-      <div class="step-desc">Study with AI‑powered explanations and master each topic.</div>
+      <div class="step-desc">Study with AI-powered explanations and master each topic.</div>
     </div>
   </div>
 </section>
@@ -47,7 +64,7 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
 <section class="section-hero">
     <div class="badge">AI Academic Assistant</div>
     <h2>Upload Your <span class="brand">Course Outline</span></h2>
-    <p>Automatically extract topics</p>
+    <p>Automatically extract topics, generate summaries, and view formulas</p>
 </section>
         """)
 
@@ -63,69 +80,81 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
         <div class="processing-container">
             <div class="spinner"></div>
             <h3>Analyzing Your Document</h3>
-            <p>Processing your file...</p>
+            <p>Processing your file, generating summaries and formulas...</p>
         </div>
         ''')
 
-    # --- Topics Section ---
-    results_section, topics_html, new_file_btn = render_topics_section()
+    # --- Topics Section (with formulas button) ---
+    results_section, topics_html, new_file_btn, formulas_button = render_topics_section()
 
-    # --- Functions ---
+    # --- Formulas Section ---
+    with gr.Column(visible=False, elem_id="formulas-section") as formulas_section:
+        formulas_md = gr.Markdown("")
+
+    # ------------------ Logic ------------------
     def process_file(file):
-        print("[home.process_file] STEP 1: Called with file:", file, flush=True)
         if not file:
-            print("[home.process_file] STEP 2: No file provided.", flush=True)
             return [
                 gr.update(visible=True),
+                gr.update(visible=False),
                 gr.update(visible=False),
                 gr.update(visible=False),
                 "",
             ]
 
-        print("[home.process_file] STEP 3: Yielding processing UI...", flush=True)
+        # show "processing"
         yield [
             gr.update(visible=False),
             gr.update(visible=True),
+            gr.update(visible=False),
             gr.update(visible=False),
             "",
         ]
         time.sleep(2)
 
-        print("[home.process_file] STEP 4: Calling processor.process_file...", flush=True)
         result = processor.process_file(file)
-        print("[home.process_file] STEP 5: Result from processor:", result, flush=True)
-        # Save processor output before any rendering or error
         save_processor_output(result)
+
         if "error" in result:
-            print("[home.process_file] STEP 6: Error in result.", flush=True)
             return [
                 gr.update(visible=True),
+                gr.update(visible=False),
                 gr.update(visible=False),
                 gr.update(visible=False),
                 f"# Error: {result['error']}"
             ]
 
         topics_data = result.get("topics", {}).get("topics", [])
-        print("[home.process_file] STEP 7: Rendering topics...", flush=True)
-        # Convert dicts to Topic objects if needed
+
+        # Apply summarization
+        topics_data = summarize_topics(topics_data)
+
+        # Convert dicts -> Topic objects
         topic_objs = []
         for t in topics_data:
             if isinstance(t, dict):
+                summary_text = t.get("summary", "")
+                paragraph_text = t.get("paragraph", "")
+
+                if not summary_text or summary_text == "No summary available":
+                    summary_text = simple_summarize_text(paragraph_text)
+
                 topic_objs.append(Topic(
                     title=t.get("content", t.get("title", "Untitled Topic")),
-                    description=t.get("paragraph", t.get("description", "No description.")),
-                    summary=t.get("summary", "Summary not available."),
-                    explain=t.get("explain", "Explanation not available.")
+                    description="",
+                    summary=summary_text,
+                    explain=paragraph_text
                 ))
             else:
                 topic_objs.append(t)
+
         topics_html_content = render_topics(topic_objs)
 
-        print("[home.process_file] STEP 8: Yielding final UI update.", flush=True)
         yield [
             gr.update(visible=False),
             gr.update(visible=False),
             gr.update(visible=True),
+            gr.update(visible=False),  # hide formulas until clicked
             topics_html_content
         ]
 
@@ -134,19 +163,27 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
             gr.update(visible=True),
             gr.update(visible=False),
             gr.update(visible=False),
+            gr.update(visible=False),
             "",
         ]
 
-    # --- Wire Events ---
+    # ------------------ Wiring ------------------
     file_input.change(
         fn=process_file,
         inputs=[file_input],
-        outputs=[upload_section, processing_section, results_section, topics_html]
+        outputs=[upload_section, processing_section, results_section, formulas_section, topics_html]
     )
+
     new_file_btn.click(
         fn=reset_interface,
         inputs=[],
-        outputs=[upload_section, processing_section, results_section, topics_html]
+        outputs=[upload_section, processing_section, results_section, formulas_section, topics_html]
     )
 
-    return upload_section, processing_section, results_section
+    formulas_button.click(
+        fn=show_formulas,
+        inputs=[],
+        outputs=[formulas_section, formulas_md]
+    )
+
+    return upload_section, processing_section, results_section, formulas_section
