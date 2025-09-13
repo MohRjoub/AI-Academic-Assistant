@@ -196,67 +196,67 @@ class PPTXProcessor:
             raise ValueError(
                 "Only .pptx or .pdf are supported for image extraction.")
 
-    def extract_figures_from_pdf_by_di(self, pdf_path: str, di_doc: dict, dpi: int = 180) -> Dict[str, List[str]]:
-        """
-        Rasterize DI figure regions from a PDF (handles vector-only slides).
-        Saves to stored_figures/slide_<page>_fig_<n>.png
-        Returns {"Slide <page>": [paths...] }
-        """
-        os.makedirs(self.figures_dir, exist_ok=True)
-        doc = fitz.open(pdf_path)
-        out_map: Dict[str, List[str]] = {}
-        per_page_count: Dict[int, int] = {}
+    # def extract_figures_from_pdf_by_di(self, pdf_path: str, di_doc: dict, dpi: int = 180) -> Dict[str, List[str]]:
+    #     """
+    #     Rasterize DI figure regions from a PDF (handles vector-only slides).
+    #     Saves to stored_figures/slide_<page>_fig_<n>.png
+    #     Returns {"Slide <page>": [paths...] }
+    #     """
+    #     os.makedirs(self.figures_dir, exist_ok=True)
+    #     doc = fitz.open(pdf_path)
+    #     out_map: Dict[str, List[str]] = {}
+    #     per_page_count: Dict[int, int] = {}
 
-        # Support both {"topics":{"topics":[...]}} and {"topics":[...]}
-        topics = di_doc.get("topics") or {}
-        if isinstance(topics, dict) and "topics" in topics:
-            topics = topics["topics"]
+    #     # Support both {"topics":{"topics":[...]}} and {"topics":[...]}
+    #     topics = di_doc.get("topics") or {}
+    #     if isinstance(topics, dict) and "topics" in topics:
+    #         topics = topics["topics"]
 
-        for t in topics or []:
-            for fig in (t.get("figures") or []):
-                brs = fig.get("boundingRegions") or []
-                if not brs:
-                    continue
-                page_no = int(brs[0].get("pageNumber", 0) or 0)
-                poly = brs[0].get("polygon") or []
-                if page_no <= 0 or len(poly) < 8:
-                    continue
+    #     for t in topics or []:
+    #         for fig in (t.get("figures") or []):
+    #             brs = fig.get("boundingRegions") or []
+    #             if not brs:
+    #                 continue
+    #             page_no = int(brs[0].get("pageNumber", 0) or 0)
+    #             poly = brs[0].get("polygon") or []
+    #             if page_no <= 0 or len(poly) < 8:
+    #                 continue
 
-                xs = poly[0::2]
-                ys = poly[1::2]
-                page = doc[page_no - 1]
-                pw, ph = page.rect.width, page.rect.height
+    #             xs = poly[0::2]
+    #             ys = poly[1::2]
+    #             page = doc[page_no - 1]
+    #             pw, ph = page.rect.width, page.rect.height
 
-                # Heuristic for units:
-                mx, my = max(xs), max(ys)
-                if mx <= 1.0 and my <= 1.0:
-                    # normalized [0..1]
-                    x0, y0 = min(xs) * pw, min(ys) * ph
-                    x1, y1 = max(xs) * pw, max(ys) * ph
-                elif mx <= 25 and my <= 25:
-                    # inches → points
-                    x0, y0 = min(xs) * 72, min(ys) * 72
-                    x1, y1 = max(xs) * 72, max(ys) * 72
-                else:
-                    # already in points
-                    x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+    #             # Heuristic for units:
+    #             mx, my = max(xs), max(ys)
+    #             if mx <= 1.0 and my <= 1.0:
+    #                 # normalized [0..1]
+    #                 x0, y0 = min(xs) * pw, min(ys) * ph
+    #                 x1, y1 = max(xs) * pw, max(ys) * ph
+    #             elif mx <= 25 and my <= 25:
+    #                 # inches → points
+    #                 x0, y0 = min(xs) * 72, min(ys) * 72
+    #                 x1, y1 = max(xs) * 72, max(ys) * 72
+    #             else:
+    #                 # already in points
+    #                 x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
 
-                rect = fitz.Rect(x0, y0, x1, y1)
-                pm = page.get_pixmap(
-                    matrix=fitz.Matrix(dpi/72, dpi/72), clip=rect)
+    #             rect = fitz.Rect(x0, y0, x1, y1)
+    #             pm = page.get_pixmap(
+    #                 matrix=fitz.Matrix(dpi/72, dpi/72), clip=rect)
 
-                per_page_count[page_no] = per_page_count.get(page_no, 0) + 1
-                seq = per_page_count[page_no]
-                out = os.path.join(
-                    self.figures_dir, f"slide_{page_no}_fig_{seq}.png")
-                pm.save(out)
+    #             per_page_count[page_no] = per_page_count.get(page_no, 0) + 1
+    #             seq = per_page_count[page_no]
+    #             out = os.path.join(
+    #                 self.figures_dir, f"slide_{page_no}_fig_{seq}.png")
+    #             pm.save(out)
 
-                out_map.setdefault(f"Slide {page_no}", []).append(
-                    str(Path(out).resolve()).replace("\\", "/")
-                )
+    #             out_map.setdefault(f"Slide {page_no}", []).append(
+    #                 str(Path(out).resolve()).replace("\\", "/")
+    #             )
 
-        doc.close()
-        return out_map
+    #     doc.close()
+    #     return out_map
 
     def extract_and_store_figures(self, path: str):
         """

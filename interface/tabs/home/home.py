@@ -120,8 +120,8 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
         if t.get("explain"):
             return t["explain"]
         # Fallback to source paragraph until LLM hook is wired
-        para = t.get("paragraph") or ""
-        return para or "_No explanation yet. Wire the LLM call here._"
+        para = ""
+        return para or "The explaination is still in progress."
 
     # ------------------ Core file processing ------------------
     def process_file(file):
@@ -151,9 +151,6 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
         time.sleep(0.3)
 
         result = processor.process_file(file)
-
-        # (optional) persist for dev/debug
-        # save_processor_output(result)
 
         if "error" in result:
             return [

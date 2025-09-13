@@ -9,12 +9,12 @@ This module contains functions that handle:
 
 import time
 from interface.tabs.generate_topics.processors import FileProcessor
-from interface.tabs.generate_topics.topics import render_topics, Topic
-from tests.test_formulas import text_input
+from interface.tabs.generate_topics.topics import render_topics, save_processor_output, Topic
 import gradio as gr
 import re
 
 processor = FileProcessor()
+
 
 def split_topics(text):
     """
@@ -39,6 +39,7 @@ def split_topics(text):
 
     return topics
 
+
 def extract_topic_formulas(topic_content):
     """
     Extract LaTeX formulas for a given topic content(enclosed in $...$)
@@ -46,6 +47,7 @@ def extract_topic_formulas(topic_content):
     pattern = r"\$(.*?)\$"  # simple inline formula
     matches = re.findall(pattern, topic_content, re.DOTALL)
     return matches
+
 
 def render_topics_with_formulas(text_input):
     """  Generate a Markdown string showing LaTeX formulas for each topic in the text.
@@ -60,7 +62,6 @@ def render_topics_with_formulas(text_input):
         for f in formulas:
             output += f"$$ {f} $$\n\n"  # block math
     return output
-
 
 
 def process_file(file):
@@ -84,7 +85,6 @@ def process_file(file):
     time.sleep(2)
 
     result = processor.process_file(file)
-    #save_processor_output(result)
 
     if "error" in result:
         yield [
@@ -95,11 +95,12 @@ def process_file(file):
         ]
         return
 
-    topics_data = result.get("topics", {}).get("topics", [])
+    topics_data = result.get("topics", [])
     topic_objs = [
         Topic(
             title=t.get("content", t.get("title", "Untitled Topic")),
-            description=t.get("paragraph", t.get("description", "No description.")),
+            description=t.get("paragraph", t.get(
+                "description", "No description.")),
             summary=t.get("summary", "Summary not available."),
             explain=t.get("explain", "Explanation not available.")
         ) if isinstance(t, dict) else t
@@ -114,6 +115,7 @@ def process_file(file):
         topics_html_content
     ]
 
+
 def reset_interface():
     """Reset the UI sections to their initial state."""
     return [
@@ -125,13 +127,14 @@ def reset_interface():
     ]
 
 
-def show_formulas():
+def show_formulas(topic_content=None):
     """
-    Display extracted formulas by making the section visible
-    and updating its Markdown content.
+    Display extracted formulas by making the section visible and updating its Markdown content.
+    Accepts the topic content (string). If None, returns an empty hidden section.
+    This is Gradio-compatible: it returns two outputs for the [column, markdown] components.
     """
-    formulas = render_topics_with_formulas(text_input)
-    return [
-        gr.update(visible=True),
-        gr.update(value=formulas)
-    ]
+    if not topic_content:
+        return [gr.update(visible=False), gr.update(value="")]
+
+    formulas = render_topics_with_formulas(topic_content)
+    return [gr.update(visible=True), gr.update(value=formulas)]

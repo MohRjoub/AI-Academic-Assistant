@@ -2,7 +2,7 @@ from app.utils.file_handler import process_uploaded_file
 from app.utils.text_cleaner import FilteringAndCleaning
 from app.utils.topics_extraction import extract_topics
 from app.utils.pptx_processor import PPTXProcessor
-# NEW: import your mapping helpers
+from app.core.explainer import TopicExplainer
 from app.utils.map_figuers_to_topics import (
     build_dir_manifest,
     flatten_and_dedupe_di,
@@ -85,6 +85,17 @@ class FileProcessor:
             # Step 4: Extract topics
             print("[FileProcessor] STEP 10: Calling extract_topics...", flush=True)
             topics = extract_topics(cleaned)
+            # explainer = TopicExplainer()
+
+            # system_prompt = "You are a math tutor. Explain simply but clearly."
+            # user_template = "Here is the topic:\n{topic}\n\nExplain it step by step."
+
+            # html_output = explainer.explain_topic_with_ai(
+            #     topics, system_prompt, user_template, save_to_file="pythagoras"
+            # )
+
+            # print(html_output)  
+
             print("[FileProcessor] STEP 11: topics extracted", flush=True)
 
             print(

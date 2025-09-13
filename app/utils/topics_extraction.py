@@ -66,7 +66,8 @@ def extract_topics(data: str) -> Dict[str, Any]:
         topics_structure.append(current_topic)
         if last_block:
             current_topic["end"] = last_block.get("spans", [
-                                                  {}])[-1].get("offset", 0) + last_block.get("spans", [{}])[-1].get("length", 0)
+                                                  {}])[-1].get("offset", 0) + \
+                                                last_block.get("spans", [{}])[-1].get("length", 0)
 
     topics = {"topics": topics_structure,
               "figures": figures, "formulas": formulas}

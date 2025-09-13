@@ -1,7 +1,3 @@
-"""
-Explainer module for AI-based topic explanations.
-Handles LaTeX cleanup, trimming, Markdown → HTML conversion, and AI calls.
-"""
 import json
 import re
 import uuid
@@ -12,6 +8,7 @@ from app.services.open_ai.openai import OpenAIClient
 class TopicExplainer:
     """
     Handles topic explanation with formulas, AI, and Markdown → HTML rendering.
+    Supports multiple topics at once.
     """
     MAX_FORMULAS = 10
     MAX_PARAGRAPH_LENGTH = 2000
@@ -53,7 +50,8 @@ class TopicExplainer:
         """Convert Markdown to HTML and attach MathJax rendering."""
         container_id = f"mathjax-{uuid.uuid4().hex}"
         html_content = markdown.markdown(
-            md_text, extensions=["fenced_code", "tables"])
+            md_text, extensions=["fenced_code", "tables"]
+        )
         mathjax_html = f"""
         <div id="{container_id}">
             {html_content}
@@ -75,36 +73,54 @@ class TopicExplainer:
         """
         return mathjax_html
 
-    def explain_topic_with_ai(
+    def explain_topics_with_ai(
         self,
-        topic_json: dict,
+        json_data: dict,
         system_prompt: str,
         user_template: str,
         temperature: float = 0.85,
         save_to_file: str | None = None,
-    ) -> str:
-        """Send topic JSON to AI and return formatted HTML explanation."""
-        topic_json = self.trim_topic_for_ai(topic_json)
-        cleaned_formulas = []
-        for formula in topic_json.get("formulas", []):
-            if "value" in formula:
-                val = self.clean_formula(formula["value"])
-                kind = formula.get("kind", "inline")
-                cleaned_formulas.append(
-                    f"${val}$" if kind == "inline" else f"$$ {val} $$")
-        topic_json["formulas"] = cleaned_formulas
-        user_prompt = user_template.format(
-            topic=json.dumps(topic_json, ensure_ascii=False, indent=2)
-        )
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ]
-        explanation_md = self.client.chat(messages, temperature=temperature)
-        explanation_md = self.fix_latex_rendering(explanation_md)
-        if save_to_file:
-            safe_filename = re.sub(
-                r"[^\w\-_\. ]", "_", topic_json.get("content", "topic"))
-            with open(f"{safe_filename}.md", "w", encoding="utf-8") as file:
-                file.write(explanation_md)
-        return self.markdown_to_html(explanation_md)
+    ) -> dict:
+        """
+        Accepts JSON with multiple topics and returns a dict with HTML explanations.
+        Output format: {topic_content: html_string, ...}
+        """
+        results = {}
+        for topic in json_data.get("topics", []):
+            topic_trimmed = self.trim_topic_for_ai(topic)
+
+            cleaned_formulas = []
+            for formula in topic_trimmed.get("formulas", []):
+                if "value" in formula:
+                    val = self.clean_formula(formula["value"])
+                    kind = formula.get("kind", "inline")
+                    cleaned_formulas.append(
+                        f"${val}$" if kind == "inline" else f"$$ {val} $$"
+                    )
+            topic_trimmed["formulas"] = cleaned_formulas
+
+            user_prompt = user_template.format(
+                topic=json.dumps(topic_trimmed, ensure_ascii=False, indent=2)
+            )
+
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ]
+
+            explanation_md = self.client.chat(
+                messages, temperature=temperature)
+            explanation_md = self.fix_latex_rendering(explanation_md)
+            html_output = self.markdown_to_html(explanation_md)
+
+            # Save individual topic if needed
+            if save_to_file:
+                safe_filename = re.sub(
+                    r"[^\w\-_\. ]", "_", topic_trimmed.get("content", "topic")
+                )
+                with open(f"{safe_filename}.md", "w", encoding="utf-8") as file:
+                    file.write(explanation_md)
+
+            results[topic_trimmed.get("content", "topic")] = html_output
+
+        return results
