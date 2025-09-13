@@ -12,36 +12,29 @@ from interface.tabs.home.logic import show_formulas
 load_dotenv()
 
 
-def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
+def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
     processor = FileProcessor()
 
     # ---------- Upload Section ----------
     with gr.Column(visible=True, elem_id="upload-section") as upload_section:
         gr.HTML(f"""
-<section class="hero">
-  <div class="icon-badge">
-    <img class="wiggle-icon" src="data:image/png;base64,{icon_b64}" />
-    <span class="brand-pill">AI-Academic Assistant</span>
-  </div>
-  <h1>Your Personal <span class="gradient-text">Study Assistant</span></h1>
-  <p>Transform your course outlines into personalized study plans. Get instant, simplified explanations.</p>
-</section>
+
 
 <section class="steps-section">
-  <h2>Simple. <span class="highlight">Smart</span>. Sharp.</h2>
-  <p>Get started in just 3 easy steps</p>
+  <h2>Upload.<span class="highlight">Unpack.</span>Understand</h2>
+  <p>Your study journey made simple</p>
   <div class="steps-grid">
     <div class="step-card">
       <div class="step-number">01</div>
       <div class="step-icon"><img src="data:image/png;base64,{upload_b64}" alt="Upload" /></div>
-      <div class="step-title">Upload Your Course</div>
+      <div class="step-title">Upload Your Material </div>
       <div class="step-desc">Upload your course outline or syllabus.</div>
     </div>
     <div class="step-card">
       <div class="step-number">02</div>
-      <div class="step-icon"><img src="data:image/png;base64,{calendar_b64}" alt="Calendar" /></div>
-      <div class="step-title">Get Your Study Plan</div>
-      <div class="step-desc">Receive a personalized schedule with manageable sessions.</div>
+      <div class="step-icon"><img src="data:image/png;base64,{extract_64}" alt="Extract" /></div>
+      <div class="step-title">Extract Topics</div>
+      <div class="step-desc">We’ll automatically detect and organize the main topics from your material.</div>
     </div>
     <div class="step-card">
       <div class="step-number">03</div>
@@ -53,7 +46,6 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
 </section>
 
 <section class="section-hero">
-    <div class="badge">AI Academic Assistant</div>
     <h2>Upload Your <span class="brand">Course Outline</span></h2>
     <p>Automatically extract topics, generate summaries, and view formulas</p>
 </section>
@@ -64,7 +56,8 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
             file_types=[".pdf", ".docx", ".pptx"],
             file_count="single",
         )
-
+        selected_file = gr.State(None)
+        analyze_btn = gr.Button("Analyze Selected File", variant="primary", visible=True, interactive=False)
     # ---------- Processing Section ----------
     with gr.Column(visible=False, elem_id="processing-section") as processing_section:
         gr.HTML("""
@@ -193,14 +186,27 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
         ]
 
     # ------------------ Wiring ------------------
+    # When a file is chosen, just store it and enable the Analyze button
+    def on_file_chosen(f):
+        # enable only if user actually selected a file
+        return f, gr.update(interactive=bool(f))
+
     file_input.change(
-        fn=process_file,
+        fn=on_file_chosen,
         inputs=[file_input],
+        outputs=[selected_file, analyze_btn],
+    )
+
+    # Run the full pipeline only when the user clicks Analyze
+    analyze_btn.click(
+        fn=process_file,                   # your existing generator/function
+        inputs=[selected_file],            # <- use the saved file
         outputs=[
             upload_section, processing_section, topics_root, formulas_section,
             expl_md, figs_gallery, topics_radio, topics_state
         ]
     )
+
 
     topics_radio.change(
         fn=on_topic_selected,
