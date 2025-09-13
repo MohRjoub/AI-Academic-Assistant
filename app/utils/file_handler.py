@@ -13,20 +13,9 @@ try:
 except ImportError:
     Presentation = None
 
-from app.services.Summarization.summary_service import SummaryService
 from app.utils.pptx_processor import PPTXProcessor
 
 load_dotenv()
-
-
-def build_summary_service() -> SummaryService:
-    load_dotenv()
-    """Build summary service from .env secrets instead of Key Vault."""
-    endpoint = os.getenv("AZURE_LANGUAGE_ENDPOINT")
-    key = os.getenv("AZURE_LANGUAGE_KEY")
-    if not endpoint or not key:
-        raise ValueError("Missing AZURE_LANGUAGE_ENDPOINT or AZURE_LANGUAGE_KEY in .env")
-    return SummaryService(endpoint, key)
 
 
 class DocumentAnalyzer:
@@ -36,7 +25,7 @@ class DocumentAnalyzer:
         load_dotenv()
         form_recognizer_key = os.getenv("AZURE_DOCUMENT_KEY")
         endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
-        print( form_recognizer_key ,endpoint)
+        print(form_recognizer_key, endpoint)
         if not form_recognizer_key or not endpoint:
             raise ValueError(
                 "Missing FORMRECOGNIZER_KEY or AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT in .env"
@@ -138,29 +127,6 @@ class DocumentAnalyzer:
         except (AzureError, OSError) as exc:
             return f"Error analyzing document: {exc}"
 
-
-def extract_images_from_pdf(pdf_path: str, output_dir: str = "stored_figures") -> list:
-    """Extract images from a PDF and save to output_dir. Returns list of image paths."""
-    os.makedirs(output_dir, exist_ok=True)
-    doc = fitz.open(pdf_path)
-    image_paths = []
-    for page_index in range(len(doc)):
-        page = doc[page_index]
-        images = page.get_images(full=True)
-        for img_index, img in enumerate(images):
-            xref = img[0]
-            base = os.path.splitext(os.path.basename(pdf_path))[0]
-            img_bytes = doc.extract_image(xref)
-            ext = img_bytes["ext"]
-            img_data = img_bytes["image"]
-            img_filename = f"{base}_page{page_index+1}_img{img_index+1}.{ext}"
-            img_path = os.path.join(output_dir, img_filename)
-            with open(img_path, "wb") as f:
-                f.write(img_data)
-            image_paths.append(img_path)
-    return image_paths
-
-
 def process_uploaded_file(file_path: str) -> dict:
     """
     Unified handler for uploaded files. For pptx: convert to PDF, extract figures. For PDF: extract images.
@@ -169,29 +135,33 @@ def process_uploaded_file(file_path: str) -> dict:
     ext = os.path.splitext(file_path)[-1].lower()
     result = {"file_type": ext}
     analyzer = DocumentAnalyzer()
+    pptx_proc = PPTXProcessor()
 
     if ext == ".pptx":
-        pptx_proc = PPTXProcessor()
         pdf_path = pptx_proc.convert_to_pdf_min_pages(file_path)
         figures = pptx_proc.extract_and_store_figures(file_path)
         result["pdf_path"] = pdf_path
         result["figures"] = figures
-        print("[process_uploaded_file] Analyzing converted PDF with Azure DI...", flush=True)
+        print(
+            "[process_uploaded_file] Analyzing converted PDF with Azure DI...", flush=True)
         analyzer.analyze_document(pdf_path)
 
     elif ext == ".pdf":
         pdf_path = file_path
-        figures = extract_images_from_pdf(file_path)
+        figures = pptx_proc.extract_images(file_path)
         result["pdf_path"] = pdf_path
         result["figures"] = figures
         print("[process_uploaded_file] Analyzing PDF with Azure DI...", flush=True)
         analyzer.analyze_document(pdf_path)
 
     else:
-        raise ValueError("Unsupported file type. Only PDF and PPTX are supported.")
+        raise ValueError(
+            "Unsupported file type. Only PDF and PPTX are supported.")
 
-    outputs = [f for f in os.listdir("outputs") if f.startswith("result_") and f.endswith(".json")]
-    outputs.sort(key=lambda x: os.path.getmtime(os.path.join("outputs", x)), reverse=True)
+    outputs = [f for f in os.listdir("outputs") if f.startswith(
+        "result_") and f.endswith(".json")]
+    outputs.sort(key=lambda x: os.path.getmtime(
+        os.path.join("outputs", x)), reverse=True)
 
     if outputs:
         json_path = os.path.join("outputs", outputs[0])

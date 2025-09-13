@@ -5,8 +5,8 @@ def find_overlapping_figures(paragraph: Dict, figures: List[Dict]) -> List[Dict]
     """
     Find figures that overlap with the paragraph's text span.
     """
-    para_start = paragraph['spans'][0]['offset']
-    para_end = para_start + paragraph['spans'][0]['length']
+    para_start = paragraph['start']
+    para_end = paragraph['end']
 
     overlapping_figures = []
 
@@ -24,7 +24,7 @@ def process_document(doc_data: Dict[str, Any]) -> Dict[str, Any]:
     """
     Process the document to add full figure objects to paragraphs.
     """
-    paragraphs = doc_data['paragraphs']
+    paragraphs = doc_data['topics']
     figures = doc_data['figures']
 
     processed_paragraphs = []
@@ -38,7 +38,8 @@ def process_document(doc_data: Dict[str, Any]) -> Dict[str, Any]:
         processed_paragraphs.append(processed_para)
 
     processed_doc = {
-        'paragraphs': processed_paragraphs
+        'topics': processed_paragraphs,
+        'formulas': doc_data.get('formulas', [])
     }
 
     return processed_doc

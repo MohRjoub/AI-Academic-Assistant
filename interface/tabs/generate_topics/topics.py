@@ -1,9 +1,19 @@
 
 import gradio as gr
-from .models import Topic
+from interface.tabs.generate_topics.models import Topic
 import os
 import json
 import html
+import uuid
+
+EXAMPLE_TOPICS = [
+    Topic(title=f"Topic {i+1}",
+          description=f"This is a description for topic {i+1}",
+          summary=f"This is the summary paragraph for topic {i+1}",
+          explain=f"explain {i+1}")
+    for i in range(6)
+]
+
 
 def render_topics(topics: list[Topic]) -> str:
     html_output = '<div class="cards-container">'
@@ -54,6 +64,7 @@ def render_topics(topics: list[Topic]) -> str:
     html_output += "</div>"
     return html_output
 
+
 def render_topics_section(topics: list[Topic] = None):
     with gr.Column(visible=False, elem_id="results-section") as results_section:
         gr.HTML(
@@ -65,16 +76,26 @@ def render_topics_section(topics: list[Topic] = None):
             </section>
             """
         )
-        topics_html = gr.HTML(render_topics(topics) if topics else "<p>No topics found.</p>")
-        new_file_btn = gr.Button("Upload Another File", variant="secondary", elem_id="new-file-btn")
+        topics_html = gr.HTML(render_topics(
+            topics) if topics else "<p>No topics found.</p>")
+        new_file_btn = gr.Button(
+            "Upload Another File", variant="secondary", elem_id="new-file-btn")
         formulas_button = gr.Button("Show Formulas", variant="secondary")
 
-    return results_section, topics_html, new_file_btn,formulas_button
+    return results_section, topics_html, new_file_btn, formulas_button
 
-def save_processor_output(result, folder="processor_output"):
+
+def save_processor_output(result, folder="outputs"):
     os.makedirs(folder, exist_ok=True)
-    uid = str(hash(json.dumps(result, sort_keys=True)))[:8]
-    out_path = os.path.join(folder, f"result_{uid}.json")
+
+    subset = {
+        "topics": result.get("topics"),
+        "topic_titles": result.get("topic_titles"),
+        "pdf_path": result.get("pdf_path"),
+        "file_type": result.get("file_type"),
+    }
+
+    out_path = os.path.join(folder, f"resultsa_{uuid.uuid4().hex[:8]}.json")
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+        json.dump(subset, f, ensure_ascii=False, indent=2)
     return out_path

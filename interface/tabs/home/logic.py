@@ -9,7 +9,7 @@ This module contains functions that handle:
 
 import time
 from interface.tabs.generate_topics.processors import FileProcessor
-from interface.tabs.generate_topics.topics import render_topics, save_processor_output, Topic
+from interface.tabs.generate_topics.topics import render_topics, Topic
 from tests.test_formulas import text_input
 import gradio as gr
 import re
@@ -84,7 +84,7 @@ def process_file(file):
     time.sleep(2)
 
     result = processor.process_file(file)
-    save_processor_output(result)
+    #save_processor_output(result)
 
     if "error" in result:
         yield [

@@ -13,7 +13,8 @@ class OpenAIClient:
     def __init__(self, deployment_name: str = None):
         self.endpoint = os.getenv("OPENAIENDPOINT_URL")
         self.api_key = os.getenv("AZURE_OPENAI_API_KEY")
-        self.deployment = deployment_name or os.getenv("DEPLOYMENT_NAME", "gpt-35-turbo")
+        self.deployment = deployment_name or os.getenv(
+            "DEPLOYMENT_NAME", "gpt-35-turbo")
 
         self.client = AzureOpenAI(
             azure_endpoint=self.endpoint,

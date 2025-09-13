@@ -1,30 +1,21 @@
-"""Home tab interface for the AI Academic Assistant using Gradio."""
+"""Main UI for the AI Academic Assistant using Gradio (3-pane topics view)."""
 
-import gradio as gr
+import os
 import time
+import gradio as gr
 from dotenv import load_dotenv
 
 # processors + rendering
 from interface.tabs.generate_topics.processors import FileProcessor
-from interface.tabs.generate_topics.topics import (
-    render_topics,
-    render_topics_section,
-    save_processor_output,
-    Topic,
-)
-
-# utils
-from app.utils.summary_utils import summarize_topics, simple_summarize_text
-from interface.tabs.home.logic import show_formulas  # for formulas button
-
-
+from interface.tabs.generate_topics.three_pane import render_three_pane_section
+from interface.tabs.home.logic import show_formulas
 load_dotenv()
 
 
 def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
     processor = FileProcessor()
 
-    # --- Upload Section with Hero + Step Cards ---
+    # ---------- Upload Section ----------
     with gr.Column(visible=True, elem_id="upload-section") as upload_section:
         gr.HTML(f"""
 <section class="hero">
@@ -74,32 +65,76 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
             file_count="single",
         )
 
-    # --- Processing Section ---
+    # ---------- Processing Section ----------
     with gr.Column(visible=False, elem_id="processing-section") as processing_section:
-        gr.HTML('''
+        gr.HTML("""
         <div class="processing-container">
             <div class="spinner"></div>
             <h3>Analyzing Your Document</h3>
             <p>Processing your file, generating summaries and formulas...</p>
         </div>
-        ''')
+        """)
 
-    # --- Topics Section (with formulas button) ---
-    results_section, topics_html, new_file_btn, formulas_button = render_topics_section()
+    # ---------- Three-pane Topics Section ----------
+    (topics_root, topics_radio, summary_btn, explain_btn,
+     expl_md, figs_gallery, new_file_btn, formulas_button,
+     topics_state) = render_three_pane_section()
 
-    # --- Formulas Section ---
+    # ---------- Formulas Section (modal/area) ----------
     with gr.Column(visible=False, elem_id="formulas-section") as formulas_section:
         formulas_md = gr.Markdown("")
 
-    # ------------------ Logic ------------------
+    # ------------------ Helpers in-scope ------------------
+    def _title(t: dict) -> str:
+        return t.get("content") or t.get("title") or "Untitled Topic"
+
+    def _find_topic(title, topics_list):
+        for t in topics_list or []:
+            if _title(t) == title:
+                return t
+        return None
+
+    def on_topic_selected(title, topics_list):
+        t = _find_topic(title, topics_list)
+        if not t:
+            return "", []
+        # Load mapped figures for the topic
+        paths = []
+        for f in (t.get("resolved_figures") or []):
+            p = f.get("stored_path")
+            if p and os.path.exists(p):
+                paths.append(p)
+        return "", paths
+
+    def show_quick_summary(title, topics_list):
+        t = _find_topic(title, topics_list)
+        if not t:
+            return "No topic selected."
+        summary = t.get("summary") or t.get("quick_summary") or ""
+        return summary or "_No summary available for this topic._"
+
+    def generate_full_explanation(title, topics_list):
+        t = _find_topic(title, topics_list)
+        if not t:
+            return "No topic selected."
+        if t.get("explain"):
+            return t["explain"]
+        # Fallback to source paragraph until LLM hook is wired
+        para = t.get("paragraph") or ""
+        return para or "_No explanation yet. Wire the LLM call here._"
+
+    # ------------------ Core file processing ------------------
     def process_file(file):
         if not file:
             return [
-                gr.update(visible=True),
-                gr.update(visible=False),
-                gr.update(visible=False),
-                gr.update(visible=False),
-                "",
+                gr.update(visible=True),   # upload
+                gr.update(visible=False),  # processing
+                gr.update(visible=False),  # topics_root
+                gr.update(visible=False),  # formulas
+                "",                        # expl_md
+                [],                        # figs_gallery
+                gr.update(choices=[], value=None),  # topics_radio
+                []                         # topics_state
             ]
 
         # show "processing"
@@ -109,11 +144,16 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
             gr.update(visible=False),
             gr.update(visible=False),
             "",
+            [],
+            gr.update(choices=[], value=None),
+            []
         ]
-        time.sleep(2)
+        time.sleep(0.3)
 
         result = processor.process_file(file)
-        save_processor_output(result)
+
+        # (optional) persist for dev/debug
+        # save_processor_output(result)
 
         if "error" in result:
             return [
@@ -121,63 +161,75 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
                 gr.update(visible=False),
                 gr.update(visible=False),
                 gr.update(visible=False),
-                f"# Error: {result['error']}"
+                f"# Error: {result['error']}",
+                [],
+                gr.update(choices=[], value=None),
+                []
             ]
 
-        topics_data = result.get("topics", {}).get("topics", [])
+        topics_mapped = result.get("topics_mapped") or result.get(
+            "topics", {}).get("topics", [])
+        choices = [_title(t) for t in topics_mapped]
 
-        # Apply summarization
-        topics_data = summarize_topics(topics_data)
-
-        # Convert dicts -> Topic objects
-        topic_objs = []
-        for t in topics_data:
-            if isinstance(t, dict):
-                summary_text = t.get("summary", "")
-                paragraph_text = t.get("paragraph", "")
-
-                if not summary_text or summary_text == "No summary available":
-                    summary_text = simple_summarize_text(paragraph_text)
-
-                topic_objs.append(Topic(
-                    title=t.get("content", t.get("title", "Untitled Topic")),
-                    description="",
-                    summary=summary_text,
-                    explain=paragraph_text
-                ))
-            else:
-                topic_objs.append(t)
-
-        topics_html_content = render_topics(topic_objs)
-
+        # Show the 3-pane with fresh state, empty middle/right until a topic is clicked
         yield [
-            gr.update(visible=False),
-            gr.update(visible=False),
-            gr.update(visible=True),
-            gr.update(visible=False),  # hide formulas until clicked
-            topics_html_content
+            gr.update(visible=False),      # upload
+            gr.update(visible=False),      # processing
+            gr.update(visible=True),       # topics_root
+            gr.update(visible=False),      # formulas hidden
+            "",                            # expl_md cleared
+            [],                            # figs_gallery cleared
+            gr.update(choices=choices, value=None),  # topics_radio
+            topics_mapped                  # topics_state
         ]
 
     def reset_interface():
         return [
-            gr.update(visible=True),
-            gr.update(visible=False),
-            gr.update(visible=False),
-            gr.update(visible=False),
-            "",
+            gr.update(visible=True),   # upload
+            gr.update(visible=False),  # processing
+            gr.update(visible=False),  # topics_root
+            gr.update(visible=False),  # formulas
+            "",                        # expl_md
+            [],                        # figs_gallery
+            gr.update(choices=[], value=None),  # topics_radio
+            []                         # topics_state
         ]
 
     # ------------------ Wiring ------------------
     file_input.change(
         fn=process_file,
         inputs=[file_input],
-        outputs=[upload_section, processing_section, results_section, formulas_section, topics_html]
+        outputs=[
+            upload_section, processing_section, topics_root, formulas_section,
+            expl_md, figs_gallery, topics_radio, topics_state
+        ]
+    )
+
+    topics_radio.change(
+        fn=on_topic_selected,
+        inputs=[topics_radio, topics_state],
+        outputs=[expl_md, figs_gallery]
+    )
+
+    summary_btn.click(
+        fn=show_quick_summary,
+        inputs=[topics_radio, topics_state],
+        outputs=[expl_md]
+    )
+
+    explain_btn.click(
+        fn=generate_full_explanation,
+        inputs=[topics_radio, topics_state],
+        outputs=[expl_md]
     )
 
     new_file_btn.click(
         fn=reset_interface,
         inputs=[],
-        outputs=[upload_section, processing_section, results_section, formulas_section, topics_html]
+        outputs=[
+            upload_section, processing_section, topics_root, formulas_section,
+            expl_md, figs_gallery, topics_radio, topics_state
+        ]
     )
 
     formulas_button.click(
@@ -186,4 +238,4 @@ def create_interface(icon_b64="", upload_b64="", calendar_b64="", brain_b64=""):
         outputs=[formulas_section, formulas_md]
     )
 
-    return upload_section, processing_section, results_section, formulas_section
+    return upload_section, processing_section, topics_root, formulas_section
