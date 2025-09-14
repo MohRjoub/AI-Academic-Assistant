@@ -83,6 +83,63 @@ def render_three_pane_section():
     #topics-3pane #btn-summary>button:disabled, #topics-3pane #btn-formulas>button:disabled{
     background:#eef2f7; border-color:#e2e8f0; color:#94a3b8;
     }
+    /* --- Topic card: left accent line on hover/selected --- */
+    #topics-3pane #topics-radio label{
+    position: relative;
+    padding-left: 26px;              /* reserve space so nothing shifts */
+    user-select: none;               /* avoid blue text selection flash */
+    }
+
+    /* base (hidden) accent */
+    #topics-3pane #topics-radio label::before{
+    content:"";
+    position:absolute; left:10px; top:10px; bottom:10px;
+    width:0; border-radius:6px;
+    background:linear-gradient(180deg,#6366f1,#a855f7);
+    opacity:0; transition: width .15s ease, opacity .15s ease;
+    }
+
+    /* hover: show a thin line only (no background tint) */
+    #topics-3pane #topics-radio label:hover::before,
+    #topics-3pane #topics-radio label:focus-within::before{
+    width:4px; opacity:1;
+    }
+
+    /* selected: keep the line, a bit stronger color */
+    #topics-3pane #topics-radio label:has(input:checked)::before{
+    width:6px; opacity:1;
+    background:linear-gradient(180deg,#2563eb,#8b5cf6);
+    }
+    /* Make the Topics card a fixed-height flex column */
+    #topics-3pane .topics-card{
+    display:flex;
+    flex-direction:column;
+    height:70vh;            /* adjust: 60–80vh works nicely */
+    min-height:420px;
+    max-height:82vh;
+    }
+
+    /* Let the Radio take the available space and scroll */
+    #topics-3pane .topics-card #topics-radio{
+    flex:1 1 0;
+    min-height:0;           /* critical so overflow works inside flex items */
+    }
+    #topics-3pane .topics-card #topics-radio .wrap{
+    height:100%;
+    max-height:none;        /* override earlier cap */
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding-right:8px;      /* keep scrollbar off the text */
+    }
+
+    /* Keep buttons pinned at the bottom (no scrolling) */
+    #topics-3pane .topics-card #btn-explain,
+    #topics-3pane .topics-card #btn-summary,
+    #topics-3pane .topics-card #btn-formulas{
+    margin-top:10px;
+    flex:0 0 auto;
+    }
+
     """
 
     # ---------- OpenAI explainer ----------
@@ -126,12 +183,13 @@ def render_three_pane_section():
 
         with gr.Row(equal_height=True):
             # LEFT
-            with gr.Column(scale=3, elem_classes=["pane-card"]):
+            with gr.Column(scale=3, min_width=500, elem_classes=["pane-card", "topics-card"]):
+
                 gr.HTML("<h1 style='text-align:center; margin:0'>Topics</h1>")
                 topics_radio = gr.Radio(
-                    choices = [],
+                    choices=[],
                     label=None,
-                    show_label=False,           
+                    show_label=False,
                     interactive=True,
                     elem_id="topics-radio"
                 )

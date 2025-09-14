@@ -68,8 +68,7 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
                 </div>
             </div>
         """)
-    scroll_helper = gr.HTML("", visible=False)  # <-- add this
-
+    scroll_helper = gr.HTML("", visible=False)  
     # ---------- Three-pane Topics Section ----------
     (topics_root, topics_radio, summary_btn, explain_btn,
      expl_md, figs_gallery, new_file_btn, formulas_button,
