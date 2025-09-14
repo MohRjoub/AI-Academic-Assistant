@@ -1,159 +1,206 @@
 # interface/tabs/generate_topics/three_pane.py
+import json
 import gradio as gr
 from app.core.explainer import TopicExplainer
-import json
+
 
 def render_three_pane_section():
     """
     Returns: (root, topics_radio, summary_btn, explain_btn, expl_md,
-    figs_gallery, new_file_btn, formulas_btn, topics_state)
+              figs_gallery, new_file_btn, formulas_btn, topics_state)
     """
 
+    CSS = r"""
+    /* Scope */
+    #topics-3pane{
+    --card:#fff; --border:#e5e7eb; --shadow:0 12px 24px rgba(2,6,23,.06);
+    --text:#0f172a; --primary:#2563eb; --primary2:#8b5cf6; --ring:rgba(37,99,235,.20);
+    }
+
+    #topics-3pane .pane-card{
+    background:var(--card); border:1px solid var(--border); border-radius:18px;
+    padding:14px 16px 18px; box-shadow:var(--shadow);
+    }
+
+    /* Center container becomes bare */
+    #topics-3pane .pane-center{ background:transparent; border:none; box-shadow:none; padding:0; }
+
+    /* Radio list container */
+    #topics-3pane #topics-radio .wrap{
+    max-height:560px;               /* taller to show more items */
+    overflow-y:auto; padding-right:6px;
+    }
+
+    /* Topic pill */
+    #topics-3pane #topics-radio label{
+    position:relative;
+    cursor:pointer;
+    padding:14px 16px;
+    margin:8px 2px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:#ffffff;
+    white-space:normal;             /* allow multi-line */
+    line-height:1.25;
+    font-size:1.05rem;              /* bigger! */
+    font-weight:600;                /* bolder! */
+    letter-spacing:.1px;
+    transition:background .15s, border-color .15s, box-shadow .15s, transform .08s;
+    }
+
+    #topics-3pane #topics-radio label:hover{
+    background:#f1f5f9;
+    transform:translateY(-1px);
+    }
+
+    #topics-3pane #topics-radio label:has(input:checked){
+    background:linear-gradient(90deg, rgba(37,99,235,.10), rgba(139,92,246,.10));
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 10px 28px var(--ring);
+    }
+
+    /* Explanation block */
+    #topics-3pane #explain-md{
+    border-radius:18px; padding:14px;
+    background:radial-gradient(800px 240px at 20% 0%, rgba(99,102,241,.10), transparent), #fff;
+    border:1px solid var(--border);
+    }
+
+    /* Figures */
+    #topics-3pane #figs-gallery{ height:620px; overflow-y:auto; }
+    #topics-3pane #figs-gallery .grid{ grid-template-columns:1fr !important; gap:12px !important; }
+    #topics-3pane #figs-gallery img{ border-radius:14px; border:1px solid var(--border); box-shadow:var(--shadow); }
+
+    /* Buttons */
+    #topics-3pane #btn-explain>button{
+    width:100%; background:linear-gradient(90deg, var(--primary), var(--primary2));
+    color:#fff; border:0; font-weight:700; box-shadow:0 10px 22px rgba(37,99,235,.22);
+    }
+    #topics-3pane #btn-explain>button:hover{ transform:translateY(-1px); }
+    #topics-3pane #btn-summary>button, #topics-3pane #btn-formulas>button{
+    width:100%; background:#f8fafc; border:1px solid var(--border); color:var(--text);
+    }
+    #topics-3pane #btn-summary>button:disabled, #topics-3pane #btn-formulas>button:disabled{
+    background:#eef2f7; border-color:#e2e8f0; color:#94a3b8;
+    }
+    """
+
+    # ---------- OpenAI explainer ----------
+
     def generate_full_explanation(topic_json):
-        """
-        Gradio callback to generate explanation using OpenAI.
-        topic_json: dict of selected topic
-        """
         if not topic_json:
             return "No topic selected."
+        ex = TopicExplainer()
+        system = "You are a math tutor. Explain simply but clearly."
+        user = "Here is the topic:\n{topic}\n\nExplain it step by step."
 
-        explainer = TopicExplainer()
-        system_prompt = "You are a math tutor. Explain simply but clearly."
-        user_template = "Here is the topic:\n{topic}\n\nExplain it step by step."
-
-        # TopicExplainer.explain_topics_with_ai expects a dict with a "topics" list.
-        payload = None
+        # normalize to {"topics":[...]}
         if isinstance(topic_json, dict):
-            # If this looks like a single topic dict, wrap it
-            if "topics" in topic_json and isinstance(topic_json["topics"], list):
-                payload = topic_json
-            else:
-                payload = {"topics": [topic_json]}
+            payload = topic_json if ("topics" in topic_json and isinstance(
+                topic_json["topics"], list)) else {"topics": [topic_json]}
         else:
-            # try to parse JSON string
             try:
                 parsed = json.loads(topic_json)
-                if isinstance(parsed, dict) and "topics" in parsed:
-                    payload = parsed
-                else:
-                    payload = {"topics": parsed if isinstance(parsed, list) else [parsed]}
+                payload = parsed if (isinstance(parsed, dict) and "topics" in parsed) else {
+                    "topics": parsed if isinstance(parsed, list) else [parsed]}
             except Exception:
                 payload = {"topics": [topic_json]}
+        result = ex.explain_topics_with_ai(payload, system, user)
 
-        result = explainer.explain_topics_with_ai(
-            payload,
-            system_prompt,
-            user_template
-        )
-
-        # explain_topics_with_ai returns a dict mapping topic content -> html string.
         if isinstance(result, dict):
-            # Prefer the explanation for the requested topic content
-            # Try to derive the content key from the original topic
-            key = None
-            if isinstance(topic_json, dict):
-                key = topic_json.get("content") or topic_json.get("title")
+            key = topic_json.get("content") or topic_json.get(
+                "title") if isinstance(topic_json, dict) else None
             if key and key in result:
                 return result[key]
-            # Fallback to first value
-            try:
-                return next(iter(result.values()))
-            except StopIteration:
-                return "_No explanation available._"
-
-        # If result is already a string, return it
+            return next(iter(result.values()), "_No explanation available._")
         if isinstance(result, str):
             return result
-
-        # As a final fallback, return a JSON string representation
         try:
             return json.dumps(result, ensure_ascii=False)
         except Exception:
             return str(result)
 
+    # ---------- UI ----------
     with gr.Column(visible=False, elem_id="topics-3pane") as root:
+        gr.HTML(f"<style>{CSS}</style>")
+
         with gr.Row(equal_height=True):
-            # LEFT: Topics list
-            with gr.Column(scale=3, elem_classes=["card-elev"]):
-                gr.Markdown("### Extracted Topics")
+            # LEFT
+            with gr.Column(scale=3, elem_classes=["pane-card"]):
+                gr.HTML("<h1 style='text-align:center; margin:0'>Topics</h1>")
                 topics_radio = gr.Radio(
-                    choices=[], label=None, interactive=True, elem_id="topics-radio"
+                    choices = [],
+                    label=None,
+                    show_label=False,           
+                    interactive=True,
+                    elem_id="topics-radio"
                 )
 
-            # MIDDLE: Explanation
-            with gr.Column(scale=5, elem_classes=["card-elev"]):
-                gr.Markdown("### Explanation")
+                explain_btn = gr.Button(
+                    "Explain", variant="primary", elem_id="btn-explain")
                 with gr.Row():
-                    summary_btn = gr.Button("Show Quick Summary", variant="secondary")
-                    explain_btn = gr.Button("Generate Full Explanation", variant="primary")
-                expl_md = gr.HTML("", elem_id="explain-md")  # changed to HTML to render MathJax
+                    summary_btn = gr.Button(
+                        "Summary",       variant="secondary", interactive=False, elem_id="btn-summary")
+                    formulas_btn = gr.Button(
+                        "View formulas", variant="secondary", interactive=False, elem_id="btn-formulas")
 
-            # RIGHT: Figures
-            with gr.Column(scale=4, elem_classes=["card-elev"]):
-                gr.Markdown("### Related Figures")
+            # CENTER (no heading; collapses when explanation hidden)
+            with gr.Column(scale=6, elem_classes=["pane-center"]):
+                expl_md = gr.HTML("", elem_id="explain-md", visible=False)
+
+            # RIGHT
+            with gr.Column(scale=3, elem_classes=["pane-card"]):
+                gr.Markdown("### Figures")
                 figs_gallery = gr.Gallery(
-                    label=None, columns=2, height=420, allow_preview=True, show_label=False
-                )
+                    show_label=False, columns=1, height=620, elem_id="figs-gallery")
 
         with gr.Row():
-            new_file_btn = gr.Button("Upload another file", variant="secondary")
-            formulas_btn = gr.Button("View detected formulas", variant="secondary")
+            new_file_btn = gr.Button(
+                "Upload another file", variant="secondary")
 
-    topics_state = gr.State([])  # holds topics_with_figs (list of topic dicts)
+    topics_state = gr.State([])
 
-    # ----------------------------
-    # Connect explain button to TopicExplainer
-    # ----------------------------
+    # helper to fetch selected topic (index or title-safe)
     def get_selected_topic(topics, selected_index):
-        """
-        Return the selected topic dict from topics_state. selected_index may be an
-        integer index or a title string (value from the Radio). Handle both safely.
-        """
         if not topics or selected_index is None:
             return {}
-
-        # topics may sometimes be passed as a JSON string (from Gradio State) - try to decode
         try:
             if isinstance(topics, str):
-                import json
                 topics = json.loads(topics)
         except Exception:
-            # if parsing fails, continue with original value
             pass
-
-        # If selected_index is an integer, return by index
         if isinstance(selected_index, int):
-            try:
-                return topics[selected_index]
-            except (IndexError, TypeError):
-                return {}
-
-        # If selected_index is a digit string, convert to int and use as index
+            return topics[selected_index] if 0 <= selected_index < len(topics) else {}
         if isinstance(selected_index, str) and selected_index.isdigit():
-            try:
-                idx = int(selected_index)
-                return topics[idx]
-            except Exception:
-                pass
-
-        # If selected_index is a title string, find the matching topic by title/content
+            i = int(selected_index)
+            return topics[i] if 0 <= i < len(topics) else {}
         if isinstance(selected_index, str):
             for t in topics:
-                if not isinstance(t, dict):
-                    continue
-                title = t.get("content") or t.get("title")
-                if title == selected_index:
+                if isinstance(t, dict) and (t.get("content") or t.get("title")) == selected_index:
                     return t
-            return {}
-
-        # Fallback
         return {}
 
+    # Explain → write HTML, then show explanation & enable the two buttons
     explain_btn.click(
-        fn=lambda topics, idx: generate_full_explanation(get_selected_topic(topics, idx)),
+        fn=lambda topics, idx: generate_full_explanation(
+            get_selected_topic(topics, idx)),
         inputs=[topics_state, topics_radio],
         outputs=[expl_md]
+    ).then(
+        fn=lambda: (gr.update(visible=True), gr.update(
+            interactive=True), gr.update(interactive=True)),
+        inputs=None,
+        outputs=[expl_md, summary_btn, formulas_btn]
     )
 
-    return root, topics_radio, summary_btn, explain_btn, expl_md, figs_gallery, new_file_btn, formulas_btn, topics_state
- 
+    return (
+        root,           # topics_root
+        topics_radio,
+        summary_btn,
+        explain_btn,
+        expl_md,
+        figs_gallery,
+        new_file_btn,
+        formulas_btn,
+        topics_state
+    )

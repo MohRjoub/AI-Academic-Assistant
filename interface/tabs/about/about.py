@@ -11,9 +11,9 @@ def about_section():
 
       <div class="carousel">
         <div class="slides">
-          <figure class="slide s1"><img src="https://i.postimg.cc/44tgy2FN/extractt.jpg" alt="slide1"></figure>
+          <figure class="slide s1"><img src="https://i.postimg.cc/sxzmFqbQ/topic.jpg" alt="slide1"></figure>
           <figure class="slide s2"><img src="https://i.postimg.cc/5NL2c2Mg/summary.jpg" alt="slide2"></figure>
-          <figure class="slide s3"><img src="https://i.postimg.cc/5y5T3GZB/explain.jpg" alt="slide3"></figure>
+          <figure class="slide s3"><img src="https://i.postimg.cc/cHwhb0kG/explain.jpg alt="slide3"></figure>
         </div>
 
         <!-- prev buttons -->
@@ -39,7 +39,7 @@ def about_section():
       <h2 style="font-weight:bold; font-size:28px; margin-bottom:12px;">AI Academic Assistant
 Makes Studying Easier</h2>
       <p style="font-size:16px; line-height:1.5; color:#333;">
-        Transform your study sessions by uploading your documents to AI Academic Assistant, which will automatically highlight important topics, summarize key points, and provide clear explanations in seconds.
+        Transform your study sessions by uploading your documents to our AI Academic Assistant, which will automatically highlight important topics, summarize key points, and provide clear explanations in seconds.
       </p>
     </div>
 

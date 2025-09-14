@@ -61,12 +61,14 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
     # ---------- Processing Section ----------
     with gr.Column(visible=False, elem_id="processing-section") as processing_section:
         gr.HTML("""
-        <div class="processing-container">
-            <div class="spinner"></div>
-            <h3>Analyzing Your Document</h3>
-            <p>Processing your file, generating summaries and formulas...</p>
-        </div>
+            <div class="processing-container">
+               <h3>Analyzing Your Document</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
         """)
+    scroll_helper = gr.HTML("", visible=False)  # <-- add this
 
     # ---------- Three-pane Topics Section ----------
     (topics_root, topics_radio, summary_btn, explain_btn,
@@ -132,7 +134,7 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
 
         # show "processing"
         yield [
-            gr.update(visible=False),
+            gr.update(visible=True),
             gr.update(visible=True),
             gr.update(visible=False),
             gr.update(visible=False),
@@ -184,6 +186,10 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
             gr.update(choices=[], value=None),  # topics_radio
             []                         # topics_state
         ]
+    def _scroll_to_processing():
+        return gr.update(
+            value="<script>document.getElementById('processing-section')?.scrollIntoView({behavior:'smooth', block:'start'});</script>"
+        )
 
     # ------------------ Wiring ------------------
     # When a file is chosen, just store it and enable the Analyze button
@@ -198,14 +204,24 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
     )
 
     # Run the full pipeline only when the user clicks Analyze
+    # disable button (optional), scroll, then run process_file
     analyze_btn.click(
-        fn=process_file,                   # your existing generator/function
-        inputs=[selected_file],            # <- use the saved file
-        outputs=[
+        lambda: gr.update(interactive=False, value="Analyzing…"),
+        None, [analyze_btn]
+    ).then(
+        _scroll_to_processing, None, [scroll_helper]
+    ).then(
+        process_file,
+        [selected_file],
+        [
             upload_section, processing_section, topics_root, formulas_section,
             expl_md, figs_gallery, topics_radio, topics_state
         ]
+    ).then(
+        lambda: gr.update(interactive=True, value="Re-analyze"),
+        None, [analyze_btn]
     )
+
 
 
     topics_radio.change(
