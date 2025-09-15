@@ -275,7 +275,7 @@ def render_three_pane_section():
                 expl_md = gr.Markdown("", elem_id="explain-md", visible=False)
 
             # RIGHT
-            with gr.Column(scale=3, elem_classes=["pane-card"]):
+            with gr.Column(scale=3, elem_classes=["pane-card"], visible=False) as figs_section:
                 gr.Markdown("### Figures")
                 figs_gallery = gr.Gallery(
                     show_label=False, columns=1, height=620, elem_id="figs-gallery"
@@ -302,13 +302,19 @@ def render_three_pane_section():
     # Change of selected topic → update right "Figures" live
     def _on_topic_change(topics, idx):
         topic = get_selected_topic(topics, idx)
+        items = figures_for_topic(topic)
         # hide explanation until user clicks Explain again
-        return figures_for_topic(topic), gr.update(visible=False)
+        return (
+            items,                              # figs_gallery
+            # figs_section (show/hide whole card)
+            gr.update(visible=bool(items)),
+            gr.update(visible=False),           # expl_md
+        )
 
     topics_radio.change(
         fn=_on_topic_change,
         inputs=[topics_state, topics_radio],
-        outputs=[figs_gallery, expl_md]
+        outputs=[figs_gallery, figs_section, expl_md]   
     )
 
     # Explain → compute all sections & enable buttons; show the full explanation by default
