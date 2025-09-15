@@ -80,6 +80,14 @@ def render_three_pane_section():
     #topics-3pane #topics-radio label:has(input:checked){ border-color:#4f46e5; box-shadow:0 0 0 3px rgba(79,70,229,.15) inset, 0 14px 28px var(--ring); transform:translateY(-1px); }
     #topics-3pane #topics-radio label:has(input:checked)::before{ width:6px; opacity:1; }
     /* Full-width blue bar button */
+       /* Explanation card: scrollable */
+    #topics-3pane #explain-md{
+      border-radius:18px; padding:16px;
+      background:radial-gradient(800px 240px at 20% 0%, rgba(99,102,241,.10), transparent), #fff;
+      border:1px solid var(--border);
+      max-height:620px;              /* <-- scrollable area */
+      overflow-y:auto; overflow-x:hidden;
+    }
 /* force full-width blue button */
 #topics-3pane #btn-reanalyze button,
 #btn-reanalyze button,
@@ -225,7 +233,16 @@ def render_three_pane_section():
                 if path:
                     items.append((path, cap))
         return items
-
+    LOADING_HTML = """
+<div class="explain-loading">
+  <div class="spinner"></div>
+  <div>Generating explanation…</div>
+  <div class="skeleton s1"></div>
+  <div class="skeleton s2"></div>
+  <div class="skeleton s3"></div>
+  <div class="skeleton s4"></div>
+</div>
+"""
     # ----------------------------
     # UI
     # ----------------------------
@@ -310,10 +327,19 @@ def render_three_pane_section():
         )
 
     explain_btn.click(
-        fn=_explain_and_show,
+        fn=lambda: (LOADING_HTML, gr.update(visible=True), gr.update(
+            interactive=False), gr.update(interactive=False)),
+        inputs=None,
+        outputs=[expl_md, expl_md, summary_btn, formulas_btn],
+    ).then(
+        # Step 2: Actually compute; populate states; show detailed explanation; enable buttons
+        fn=lambda topics, idx: (
+            lambda sdf: (sdf[0], sdf[1], sdf[2], sdf[1], gr.update(
+                visible=True), gr.update(interactive=True), gr.update(interactive=True))
+        )(generate_full_explanation(get_selected_topic(topics, idx))),
         inputs=[topics_state, topics_radio],
         outputs=[summary_state, raw_md_state, formulas_state,
-                 expl_md, expl_md, summary_btn, formulas_btn]
+                 expl_md, expl_md, summary_btn, formulas_btn],
     )
 
     # Show only Summary in the center card
