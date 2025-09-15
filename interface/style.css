@@ -701,17 +701,11 @@ footer.footer-container {
 }
 
 .footer-bottom {
-    margin-top: 5px;
-    padding-top: 5px;
+    margin-top: 2px;
+    padding-top: 2px;
 }
 
-.footer-divider {
-    height: 0.5px;
-    background: #000000;
-    margin-bottom: 10px 0;
-    width: 100%;
-    opacity: 0.7;
-}
+
 
 .copyright {
     display: flex;
@@ -784,49 +778,65 @@ button.primary:hover {
     /* Tailwind sky-600 */
 }
 
-.progress-bar {
-    width: 100%;
-    height: 8px;
-    background-color: #e5e7eb;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 20px;
+.processing-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    text-align: center;
+    padding: 20px;
 }
 
-.progress-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(to right, #13476e, #3d8baf);
-    animation: progressAnim 2s infinite;
+.processing-container h3 {
+    margin: 16px 0 0;
+    font-weight: 700;
+    letter-spacing: .2px;
 }
 
-@keyframes progressAnim {
+.loader-gif {
+    width: 140px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(2, 6, 23, .18));
+    animation: floatY 1.6s ease-in-out infinite;
+}
+
+@keyframes floatY {
     0% {
-        width: 0%;
+        transform: translateY(0)
     }
 
     50% {
-        width: 80%;
+        transform: translateY(-4px)
     }
 
     100% {
-        width: 0%;
+        transform: translateY(0)
     }
 }
-#topics-3pane #topics-radio .wrap{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:12px;
-  max-height:unset; /* let grid grow, or set a height + overflow if you prefer */
+
+#topics-3pane #topics-radio .wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    max-height: unset;
+    /* let grid grow, or set a height + overflow if you prefer */
 }
-#topics-3pane #topics-radio label{
-  display:block;
-  border-radius:16px;
-  padding:16px;
-  background:#fff;
-  border:1px solid var(--border);
-  box-shadow:var(--shadow);
-  font-weight:700;
-  letter-spacing:.1px;
+
+#topics-3pane #topics-radio label {
+    display: block;
+    border-radius: 16px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-weight: 700;
+    letter-spacing: .1px;
 }
-#topics-3pane #topics-radio input[type="radio"]{display:none;} /* hide the circle */
+
+#topics-3pane #topics-radio input[type="radio"] {
+    display: none;
+}
+
+/* hide the circle */

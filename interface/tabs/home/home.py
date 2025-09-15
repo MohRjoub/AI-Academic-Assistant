@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 # processors + rendering
 from interface.tabs.generate_topics.processors import FileProcessor
 from interface.tabs.generate_topics.three_pane import render_three_pane_section
-from interface.tabs.home.logic import show_formulas
 load_dotenv()
 
 
@@ -21,7 +20,7 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
 
 
 <section class="steps-section">
-  <h2>Upload.<span class="highlight">Unpack.</span>Understand</h2>
+  <h2>Upload•<span class="highlight">Unpack</span>•Understand</h2>
   <p>Your study journey made simple</p>
   <div class="steps-grid">
     <div class="step-card">
@@ -62,17 +61,30 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
     with gr.Column(visible=False, elem_id="processing-section") as processing_section:
         gr.HTML("""
             <div class="processing-container">
-               <h3>Analyzing Your Document</h3>
-                <div class="progress-bar">
-                    <div class="progress-fill"></div>
-                </div>
+                <img class="loader-gif"
+                    src="https://i.postimg.cc/GhN8R821/load.gif"
+                    alt="Loading…" />
+                <h3>Analyzing your document…</h3>
             </div>
         """)
-    scroll_helper = gr.HTML("", visible=False)  
+    scroll_helper = gr.HTML("", visible=False)
+
+ 
     # ---------- Three-pane Topics Section ----------
-    (topics_root, topics_radio, summary_btn, explain_btn,
-     expl_md, figs_gallery, new_file_btn, formulas_button,
-     topics_state) = render_three_pane_section()
+    (
+        topics_root,
+        topics_radio,
+        summary_btn,
+        explain_btn,
+        expl_md,
+        figs_gallery,
+        new_file_btn,
+        formulas_button,
+        topics_state,
+        raw_md_state,
+        summary_state,
+        formulas_state,
+    ) = render_three_pane_section()
 
     # ---------- Formulas Section (modal/area) ----------
     with gr.Column(visible=False, elem_id="formulas-section") as formulas_section:
@@ -99,23 +111,6 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
             if p and os.path.exists(p):
                 paths.append(p)
         return "", paths
-
-    def show_quick_summary(title, topics_list):
-        t = _find_topic(title, topics_list)
-        if not t:
-            return "No topic selected."
-        summary = t.get("summary") or t.get("quick_summary") or ""
-        return summary or "_No summary available for this topic._"
-
-    def generate_full_explanation(title, topics_list):
-        t = _find_topic(title, topics_list)
-        if not t:
-            return "No topic selected."
-        if t.get("explain"):
-            return t["explain"]
-        # Fallback to source paragraph until LLM hook is wired
-        para = ""
-        return para or "The explaination is still in progress."
 
     # ------------------ Core file processing ------------------
     def process_file(file):
@@ -159,7 +154,8 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
             ]
 
         topics_mapped = result.get("topics_mapped") or result.get(
-            "topics", {}).get("topics", [])
+            "topics", {}).get("topics", []
+        )
         choices = [_title(t) for t in topics_mapped]
 
         # Show the 3-pane with fresh state, empty middle/right until a topic is clicked
@@ -202,8 +198,7 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
         outputs=[selected_file, analyze_btn],
     )
 
-    # Run the full pipeline only when the user clicks Analyze
-    # disable button (optional), scroll, then run process_file
+
     analyze_btn.click(
         lambda: gr.update(interactive=False, value="Analyzing…"),
         None, [analyze_btn]
@@ -229,18 +224,6 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
         outputs=[expl_md, figs_gallery]
     )
 
-    summary_btn.click(
-        fn=show_quick_summary,
-        inputs=[topics_radio, topics_state],
-        outputs=[expl_md]
-    )
-
-    explain_btn.click(
-        fn=generate_full_explanation,
-        inputs=[topics_radio, topics_state],
-        outputs=[expl_md]
-    )
-
     new_file_btn.click(
         fn=reset_interface,
         inputs=[],
@@ -250,10 +233,6 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
         ]
     )
 
-    formulas_button.click(
-        fn=show_formulas,
-        inputs=[],
-        outputs=[formulas_section, formulas_md]
-    )
+
 
     return upload_section, processing_section, topics_root, formulas_section

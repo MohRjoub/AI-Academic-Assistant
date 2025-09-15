@@ -1,13 +1,11 @@
 import json
 import re
-import uuid
-import markdown
 from app.services.open_ai.openai import OpenAIClient
 
 
 class TopicExplainer:
     """
-    Handles topic explanation with formulas, AI, and Markdown → HTML rendering.
+    Handles topic explanation with formulas, AI, and Markdown rendering.
     Supports multiple topics at once.
     """
     MAX_FORMULAS = 10
@@ -46,33 +44,6 @@ class TopicExplainer:
         text = re.sub(r"\\\(\s*(.+?)\s*\\\)", r"$\1$", text)
         return text
 
-    def markdown_to_html(self, md_text: str) -> str:
-        """Convert Markdown to HTML and attach MathJax rendering."""
-        container_id = f"mathjax-{uuid.uuid4().hex}"
-        html_content = markdown.markdown(
-            md_text, extensions=["fenced_code", "tables"]
-        )
-        mathjax_html = f"""
-        <div id="{container_id}">
-            {html_content}
-        </div>
-        <script type="text/javascript" async
-            src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-        <script type="text/javascript">
-            MathJax.typesetPromise([document.getElementById('{container_id}')])
-                .catch(console.error);
-        </script>
-        <style>
-            body {{font-family: Arial, sans-serif; line-height: 1.6; font-size: 16px;}}
-            p {{margin-bottom: 1em;}}
-            h1, h2, h3, h4 {{margin-top: 1em; margin-bottom: 0.5em;}}
-            ul, ol {{margin-left: 1.5em; margin-bottom: 1em;}}
-            .mjx-chtml {{font-size: 1.5em !important; line-height: 1.5 !important;}}
-            .MathJax_Display {{margin: 1em 0; font-size: 1.6em !important;}}
-        </style>
-        """
-        return mathjax_html
-
     def explain_topics_with_ai(
         self,
         json_data: dict,
@@ -82,8 +53,8 @@ class TopicExplainer:
         save_to_file: str | None = None,
     ) -> dict:
         """
-        Accepts JSON with multiple topics and returns a dict with HTML explanations.
-        Output format: {topic_content: html_string, ...}
+        Accepts JSON with multiple topics and returns a dict with Markdown explanations.
+        If save_to_file is provided, saves all topics to a single JSON file.
         """
         results = {}
         for topic in json_data.get("topics", []):
@@ -111,16 +82,12 @@ class TopicExplainer:
             explanation_md = self.client.chat(
                 messages, temperature=temperature)
             explanation_md = self.fix_latex_rendering(explanation_md)
-            html_output = self.markdown_to_html(explanation_md)
 
-            # Save individual topic if needed
-            if save_to_file:
-                safe_filename = re.sub(
-                    r"[^\w\-_\. ]", "_", topic_trimmed.get("content", "topic")
-                )
-                with open(f"{safe_filename}.md", "w", encoding="utf-8") as file:
-                    file.write(explanation_md)
+            results[topic_trimmed.get("content", "topic")] = explanation_md
 
-            results[topic_trimmed.get("content", "topic")] = html_output
+        # Save all topics to a JSON file if requested
+        if save_to_file:
+            with open(save_to_file, "w", encoding="utf-8") as f:
+                json.dump(results, f, ensure_ascii=False, indent=2)
 
         return results

@@ -37,7 +37,7 @@ with gr.Blocks(css=css) as demo:
     with gr.Column(visible=True, elem_id="landing-section") as landing:
         create_navbar(icon_b64=ICON)
         about_section()
-        start_btn = gr.Button("Start", elem_id="start-btn")
+        start_btn = gr.Button("Dive in", elem_id="start-btn")
         create_footer(icon_b64=ICON)
 
     with gr.Column(visible=False, elem_id="main-section") as main_area:

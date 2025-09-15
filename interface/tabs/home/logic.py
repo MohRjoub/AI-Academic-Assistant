@@ -9,7 +9,7 @@ This module contains functions that handle:
 
 import time
 from interface.tabs.generate_topics.processors import FileProcessor
-from interface.tabs.generate_topics.topics import render_topics, save_processor_output, Topic
+from interface.tabs.generate_topics.topics import render_topics, Topic
 import gradio as gr
 import re
 
@@ -21,7 +21,7 @@ def split_topics(text):
     Split the input text into topics based on lines starting with '#'
     Returns a list of tuples: (title, content)
     """
-    lines = text.splitlines()
+    lines = text
     topics = []
     current_title = None
     current_content = []
@@ -127,14 +127,14 @@ def reset_interface():
     ]
 
 
-def show_formulas(topic_content=None):
-    """
-    Display extracted formulas by making the section visible and updating its Markdown content.
-    Accepts the topic content (string). If None, returns an empty hidden section.
-    This is Gradio-compatible: it returns two outputs for the [column, markdown] components.
-    """
-    if not topic_content:
-        return [gr.update(visible=False), gr.update(value="")]
+# def show_formulas(topic_content=None):
+#     """
+#     Display extracted formulas by making the section visible and updating its Markdown content.
+#     Accepts the topic content (string). If None, returns an empty hidden section.
+#     This is Gradio-compatible: it returns two outputs for the [column, markdown] components.
+#     """
+#     if not topic_content:
+#         return [gr.update(visible=False), gr.update(value="")]
 
-    formulas = render_topics_with_formulas(topic_content)
-    return [gr.update(visible=True), gr.update(value=formulas)]
+#     formulas = render_topics_with_formulas(topic_content)
+#     return [gr.update(visible=True), gr.update(value=formulas)]

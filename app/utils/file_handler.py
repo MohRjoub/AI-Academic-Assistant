@@ -18,6 +18,19 @@ from app.utils.pptx_processor import PPTXProcessor
 load_dotenv()
 
 
+def extract_formulas_from_azure_result(azure_result: dict) -> list:
+    """
+    Extract formulas from the 'formulas' field in Azure DI result.
+    """
+    formulas = []
+    for formula in azure_result.get("formulas", []):
+        content = formula.get("content", "").strip()
+        if content:
+            formulas.append(content)
+    print("[DEBUG] Extracted formulas:", formulas)
+    return formulas
+
+
 class DocumentAnalyzer:
     """Analyze PDF or PPTX documents using Azure Document Intelligence."""
 
@@ -81,7 +94,10 @@ class DocumentAnalyzer:
 
         try:
             if ext == ".pdf":
-                features = [DocumentAnalysisFeature.STYLE_FONT]
+                features = [
+                    DocumentAnalysisFeature.STYLE_FONT,
+                    DocumentAnalysisFeature.FORMULAS
+                ]
                 with open(file_path, "rb") as f:
                     file_bytes = f.read()
 
@@ -92,40 +108,42 @@ class DocumentAnalyzer:
                     features=features,
                 )
                 result = poller.result()
+                azure_dict = result.as_dict()
                 styled_text = self.extract_text_with_styles(file_path)
+                formulas = extract_formulas_from_azure_result(azure_dict)
 
                 output_json = {
-                    "azure_result": result.as_dict(),
-                    "styled_text": styled_text
+                    "azure_result": azure_dict,
+                    "styled_text": styled_text,
+                    "formulas": formulas
                 }
 
                 with open(json_path, "w", encoding="utf-8") as f:
                     json.dump(output_json, f, indent=2, ensure_ascii=False)
 
-                return f"Analysis complete.\nJSON saved to {json_path}"
+                return output_json
 
-            if ext == ".pptx":
+            elif ext == ".pptx":
                 styled_text = self.extract_text_from_pptx(file_path)
                 if styled_text.startswith("⚠️"):
-                    return styled_text
+                    return {"error": styled_text}
 
                 output_json = {
                     "azure_result": {},
-                    "styled_text": styled_text
+                    "styled_text": styled_text,
+                    "formulas": []  # PPTX formulas treated as plain text
                 }
 
                 with open(json_path, "w", encoding="utf-8") as f:
                     json.dump(output_json, f, indent=2, ensure_ascii=False)
 
-                return (
-                    "Analysis complete (PPTX only: text extracted).\n"
-                    f"JSON saved to {json_path}"
-                )
+                return output_json
 
             return "Unsupported file type. Please upload PDF or PPTX."
 
         except (AzureError, OSError) as exc:
             return f"Error analyzing document: {exc}"
+
 
 def process_uploaded_file(file_path: str) -> dict:
     """
@@ -144,32 +162,27 @@ def process_uploaded_file(file_path: str) -> dict:
         result["figures"] = figures
         print(
             "[process_uploaded_file] Analyzing converted PDF with Azure DI...", flush=True)
-        analyzer.analyze_document(pdf_path)
+        json_data = analyzer.analyze_document(pdf_path)
 
     elif ext == ".pdf":
         pdf_path = file_path
         figures = pptx_proc.extract_images(file_path)
         result["pdf_path"] = pdf_path
         result["figures"] = figures
-        print("[process_uploaded_file] Analyzing PDF with Azure DI...", flush=True)
-        analyzer.analyze_document(pdf_path)
-
+        json_data = analyzer.analyze_document(pdf_path)
     else:
         raise ValueError(
             "Unsupported file type. Only PDF and PPTX are supported.")
+    result["json_data"] = json_data
+    result["json_path"] = None
+    if "error" not in json_data:
+        outputs = [f for f in os.listdir("outputs") if f.startswith(
+            "result_") and f.endswith(".json")]
+        outputs.sort(key=lambda x: os.path.getmtime(
+            os.path.join("outputs", x)), reverse=True)
+        if outputs:
+            result["json_path"] = os.path.join("outputs", outputs[0])
 
-    outputs = [f for f in os.listdir("outputs") if f.startswith(
-        "result_") and f.endswith(".json")]
-    outputs.sort(key=lambda x: os.path.getmtime(
-        os.path.join("outputs", x)), reverse=True)
-
-    if outputs:
-        json_path = os.path.join("outputs", outputs[0])
-        result["json_path"] = json_path
-        with open(json_path, "r", encoding="utf-8") as f:
-            result["json_data"] = json.load(f)
-    else:
-        result["json_path"] = None
-        result["json_data"] = None
+    result["formulas"] = json_data.get("formulas", [])
 
     return result
