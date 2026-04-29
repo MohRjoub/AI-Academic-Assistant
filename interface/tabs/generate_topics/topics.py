@@ -96,6 +96,4 @@ def save_processor_output(result, folder="outputs"):
     }
 
     out_path = os.path.join(folder, f"resultsa_{uuid.uuid4().hex[:8]}.json")
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(subset, f, ensure_ascii=False, indent=2)
     return out_path

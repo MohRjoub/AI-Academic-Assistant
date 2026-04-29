@@ -314,7 +314,7 @@ def render_three_pane_section():
     topics_radio.change(
         fn=_on_topic_change,
         inputs=[topics_state, topics_radio],
-        outputs=[figs_gallery, figs_section, expl_md]   
+        outputs=[figs_gallery, figs_section, expl_md]
     )
 
     # Explain → compute all sections & enable buttons; show the full explanation by default

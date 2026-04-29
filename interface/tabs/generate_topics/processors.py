@@ -94,7 +94,7 @@ class FileProcessor:
             #     topics, system_prompt, user_template, save_to_file="pythagoras"
             # )
 
-            # print(html_output)  
+            # print(html_output)
 
             print("[FileProcessor] STEP 11: topics extracted", flush=True)
 
@@ -135,15 +135,6 @@ class FileProcessor:
             print("[FileProcessor] STEP 16: attach_to_topics()...", flush=True)
             mapped_doc = attach_to_topics(combined_doc, resolved)
 
-            # Persist a pretty JSON for downstream (optional but handy)
-            out_dir = Path(self.outputs_dir)
-            out_dir.mkdir(parents=True, exist_ok=True)
-            mapped_json_path = out_dir / "topics_with_figs.json"
-            with open(mapped_json_path, "w", encoding="utf-8") as f:
-                json.dump(mapped_doc, f, ensure_ascii=False, indent=2)
-            print(
-                f"[FileProcessor] STEP 17: Wrote {mapped_json_path}", flush=True)
-
             # Extract the normalized topics list back out for return
             topics_mapped = mapped_doc.get("topics", {}).get("topics", [])
 
@@ -154,8 +145,6 @@ class FileProcessor:
                 "topics_mapped": topics_mapped,
                 # how many DI figs couldn’t be matched
                 "unresolved_count": len(unresolved),
-                # saved JSON for convenience
-                "mapped_json_path": str(mapped_json_path),
                 # original figure index (if any)
                 "figures": doc_info.get("figures", {}),
                 "pdf_path": doc_info.get("pdf_path"),

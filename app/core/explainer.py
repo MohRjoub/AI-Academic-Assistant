@@ -85,9 +85,4 @@ class TopicExplainer:
 
             results[topic_trimmed.get("content", "topic")] = explanation_md
 
-        # Save all topics to a JSON file if requested
-        if save_to_file:
-            with open(save_to_file, "w", encoding="utf-8") as f:
-                json.dump(results, f, ensure_ascii=False, indent=2)
-
         return results

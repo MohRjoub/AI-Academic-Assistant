@@ -74,7 +74,5 @@ def extract_topics(data: str) -> Dict[str, Any]:
     topics = process_figures(topics)
     cleaner = FilteringAndCleaning({"azure_result": {}})
     topics = cleaner.clean_topics(topics)
-    with open("cleaned_topics.json", "w", encoding="utf-8") as f:
-        json.dump(topics, f, indent=2, ensure_ascii=False)
 
     return topics

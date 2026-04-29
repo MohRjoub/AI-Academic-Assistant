@@ -1,6 +1,6 @@
 """
 Module: pptx_processor.py
-Description: Converts PPTX files to PDF with minimal pages. 
+Description: Converts PPTX files to PDF with minimal pages.
 Handles both text and images, stacking multiple slides per PDF page.
 Extracts figures from PPTX or PDF into stored_figures/ as slide_<n>_fig_<m>.<ext>
 """
@@ -73,7 +73,7 @@ class PPTXProcessor:
                         buf.seek(0)
                         ir = ImageReader(buf)
                         max_w = page_width - 80
-                        max_h = slide_space 
+                        max_h = slide_space
                         scale = min(max_w / w, max_h / h, 1)
                         new_w, new_h = w * scale, h * scale
                         canv.drawImage(ir, 40, text_y - new_h -

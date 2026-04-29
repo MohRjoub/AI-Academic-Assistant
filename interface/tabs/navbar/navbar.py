@@ -9,7 +9,7 @@ def create_navbar(icon_b64=""):
                     <div class="logo-section">
                             <img class="wiggle-icon" src="data:image/png;base64,{icon_b64}" width="70" height="50" />
                         <div class="logo-text">
-                            <h3>Academic Assistant</h3>                        
+                            <h3>Academic Assistant</h3>
                         </div>
                     </div>
                 """)
@@ -17,7 +17,7 @@ def create_navbar(icon_b64=""):
                 gr.HTML("""
                     <div class="logo-section">
                         <div class="logo-text">
-                            <h3>Academic Assistant</h3>                        
+                            <h3>Academic Assistant</h3>
                         </div>
                     </div>
                 """)
@@ -30,4 +30,3 @@ def create_navbar(icon_b64=""):
                     <li><a href="#about-section" class="nav-link"><i class="fas fa-info-circle"></i>About</a></li>
                 </ul>
             """)
- 

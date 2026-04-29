@@ -118,8 +118,6 @@ class DocumentAnalyzer:
                     "formulas": formulas
                 }
 
-                with open(json_path, "w", encoding="utf-8") as f:
-                    json.dump(output_json, f, indent=2, ensure_ascii=False)
 
                 return output_json
 
@@ -133,9 +131,6 @@ class DocumentAnalyzer:
                     "styled_text": styled_text,
                     "formulas": []  # PPTX formulas treated as plain text
                 }
-
-                with open(json_path, "w", encoding="utf-8") as f:
-                    json.dump(output_json, f, indent=2, ensure_ascii=False)
 
                 return output_json
 

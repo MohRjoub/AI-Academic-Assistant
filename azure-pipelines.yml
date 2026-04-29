@@ -60,8 +60,8 @@ pool:
 variables:
   CONDA_ENV_NAME: 'ai-academic-assistant'
   CONDA_PATH: '$(HOME)/miniconda'
-  AZURE_WEBAPP_NAME: 'team-f-app'   
-  AZURE_RESOURCE_GROUP: 'T-Project-F'  
+  AZURE_WEBAPP_NAME: 'team-f-app'
+  AZURE_RESOURCE_GROUP: 'T-Project-F'
 
 steps:
 # 1. Cache Conda packages
@@ -132,8 +132,8 @@ steps:
 - task: AzureWebApp@1
   displayName: 'Deploy to Azure Web App'
   inputs:
-    azureSubscription: 'your-azure-service-connection' 
+    azureSubscription: 'your-azure-service-connection'
     appName: '$(AZURE_WEBAPP_NAME)'
     resourceGroupName: '$(AZURE_RESOURCE_GROUP)'
-    package: '$(System.DefaultWorkingDirectory)' 
+    package: '$(System.DefaultWorkingDirectory)'
     deploymentMethod: 'auto'

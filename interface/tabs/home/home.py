@@ -69,7 +69,7 @@ def create_interface(icon_b64="", upload_b64="", extract_64="", brain_b64=""):
         """)
     scroll_helper = gr.HTML("", visible=False)
 
- 
+
     # ---------- Three-pane Topics Section ----------
     (
         topics_root,

@@ -102,8 +102,6 @@ class FilteringAndCleaning:
             "formulas": self._get_formulas(),
             "figures": self._get_figures()
         }
-        with open("cleaned_topics_karmel.json", "w", encoding="utf-8") as f:
-            json.dump(self.cleaned, f, indent=2, ensure_ascii=False)
         return self.cleaned
 
     def clean_topics(self, topics: dict) -> dict:
