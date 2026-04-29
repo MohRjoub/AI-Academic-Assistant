@@ -4,6 +4,7 @@ __pycache__/
 
 # Environment variables file
 .env
+.env.example
 
 # Data folder (if you want to exclude large or generated data)
 data/
@@ -20,6 +21,8 @@ data/
 
 # Logs
 *.log
+
+.azure
 
 # Python virtual environment folder (if used)
 venv/
